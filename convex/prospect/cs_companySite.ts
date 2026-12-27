@@ -63,7 +63,7 @@ export function classifyPage(url: string, anchorText = ""): PageKind {
   return KIND_HINTS.find(([, re]) => re.test(hay))?.[0] ?? "other";
 }
 
-/** Same-site links, classified. Pages named after a product ("/ro/argus-ulei") match no hint, so "other" is kept too, last in line. */
+/** Same-site links, classified. Pages named after a product ("/ro/mondial-ulei") match no hint, so "other" is kept too, last in line. */
 export function companyLinks(html: string, baseUrl: string): Array<{ url: string; kind: PageKind }> {
   const base = new URL(baseUrl);
   const bare = (h: string) => h.replace(/^www\./, "");

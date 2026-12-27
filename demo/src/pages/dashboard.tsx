@@ -45,6 +45,21 @@ export function Dashboard() {
         }
       />
 
+      <nav aria-label={t({ en: "More of Agent Vali", ro: "Mai mult din Agent Vali" })} className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-xs text-[var(--color-ink-500)]">{t({ en: "More of Agent Vali:", ro: "Mai mult din Agent Vali:" })}</span>
+        {[
+          { h: href.quotes, l: { en: "Supplier quotes", ro: "Oferte furnizori" } },
+          { h: href.offer, l: { en: "Client offer", ro: "Oferta către client" } },
+          { h: href.orders, l: { en: "Orders & delivery", ro: "Comenzi și livrări" } },
+          { h: href.voice, l: { en: "Voice commands", ro: "Comenzi vocale" } },
+          { h: href.monitor, l: { en: "AI monitor", ro: "Monitor AI" } },
+        ].map((x) => (
+          <a key={x.h} href={x.h} className="rounded-full border border-[var(--color-ink-200)] bg-[var(--color-surface)] px-3 py-1 text-[var(--color-ink-700)] hover:border-[var(--color-brand-500)] hover:text-[var(--color-ink-900)]">
+            {t(x.l)}
+          </a>
+        ))}
+      </nav>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label={t({ en: "Leads in pipeline", ro: "Leaduri în pipeline" })} value={num(passed.length, lang)} note={t({ en: `${LEADS.length - passed.length} rejected by the rules`, ro: `${LEADS.length - passed.length} respinse de reguli` })} />
         <Kpi label={t({ en: "Hot leads", ro: "Leaduri fierbinți" })} value={num(tiers.hot, lang)} note={t({ en: "Score 80 or more", ro: "Scor de cel puțin 80" })} />

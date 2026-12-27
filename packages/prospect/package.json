@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "lead-discovery rules (core/) and data providers (providers/), moved from lead-discovery' src/ in agent-vali step 2. One package because core and providers import each other.",
+  "description": "Lead discovery rules (core/) and data providers (providers/). One package because core and providers import each other.",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -11,15 +11,11 @@
   "dependencies": {
     "@agent-vali/core": "workspace:*",
     "@anthropic-ai/sdk": "0.32.1",
-    "convex": "1.51.0",
-    "ical.js": "2.2.1",
-    "pdfkit": "0.20.2",
     "ulid": "2.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
-    "@types/pdfkit": "0.17.7",
     "typescript": "^5.9.3",
     "vitest": "5.1.1"
   }

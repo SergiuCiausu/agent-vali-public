@@ -5,7 +5,8 @@
     "baseUrl": ".",
     "paths": {
       "@prospect/*": ["../packages/prospect/*"],
-      "@config/*": ["../config/*"]
+      "@config/*": ["../config/*"],
+      "@core/*": ["../packages/core/src/*"]
     }
   },
   "include": ["src", "vite.config.ts"]

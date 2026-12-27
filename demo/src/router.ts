@@ -6,7 +6,12 @@ export type Route =
   | { page: "leads" }
   | { page: "lead"; id: string; tab: string }
   | { page: "run" }
-  | { page: "assistant" };
+  | { page: "assistant" }
+  | { page: "quotes" }
+  | { page: "offer" }
+  | { page: "orders" }
+  | { page: "voice" }
+  | { page: "monitor" };
 
 export function parse(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -14,6 +19,7 @@ export function parse(hash: string): Route {
   if (parts[0] === "leads") return { page: "leads" };
   if (parts[0] === "run") return { page: "run" };
   if (parts[0] === "assistant") return { page: "assistant" };
+  for (const p of ["quotes", "offer", "orders", "voice", "monitor"] as const) if (parts[0] === p) return { page: p };
   return { page: "dashboard" };
 }
 
@@ -23,6 +29,11 @@ export const href = {
   lead: (id: string, tab?: string) => `#/leads/${encodeURIComponent(id)}${tab && tab !== "overview" ? `/${tab}` : ""}`,
   run: "#/run",
   assistant: "#/assistant",
+  quotes: "#/quotes",
+  offer: "#/offer",
+  orders: "#/orders",
+  voice: "#/voice",
+  monitor: "#/monitor",
 };
 
 export function useRoute(): Route {

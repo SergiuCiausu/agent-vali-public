@@ -5,6 +5,7 @@ export { StageLabel } from "./components/stage-label";
 export { ProgressPill } from "./components/progress-pill";
 export { SegmentedProgress, type ProgressSegment } from "./components/segmented-progress";
 export { CardGrid } from "./components/card-grid";
+export { ProductPageButton, ProductPageLink } from "./components/product-page";
 export { ProviderContact } from "./components/provider-contact";
 export { EmptyState } from "./components/empty-state";
 export { SectionHeader } from "./components/section-header";

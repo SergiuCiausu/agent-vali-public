@@ -1,6 +1,9 @@
 packages:
   - "packages/*"
+  - "apps/*"
   - "demo"
 
 allowBuilds:
   esbuild: true
+  browser-tabs-lock: false
+  core-js: false

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { Bot, Code2, LayoutDashboard, Play, Users } from "lucide-react";
+import { Bot, Code2, FileText, LayoutDashboard, Mic, Play, Scale, ShieldAlert, Truck, Users } from "lucide-react";
 import { cn } from "@agent-vali/ui";
 import { useI18n, type Lang } from "../i18n";
 import { href, type Route } from "../router";
 
-export const REPO_URL = "https://github.com/SergiuCiausu/agent-vali-lead-discovery";
+export const REPO_URL = "https://github.com/SergiuCiausu/agent-vali-public";
 
 function LangToggle() {
   const { lang, setLang, t } = useI18n();
@@ -34,6 +34,11 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
     { key: "leads", href: href.leads, icon: Users, label: t({ en: "Leads", ro: "Leaduri" }) },
     { key: "run", href: href.run, icon: Play, label: t({ en: "Run discovery", ro: "Rulează descoperirea" }) },
     { key: "assistant", href: href.assistant, icon: Bot, label: t({ en: "Assistant", ro: "Asistent" }) },
+    { key: "quotes", href: href.quotes, icon: Scale, label: t({ en: "Quotes", ro: "Oferte furnizori" }) },
+    { key: "offer", href: href.offer, icon: FileText, label: t({ en: "Offer", ro: "Ofertă" }) },
+    { key: "orders", href: href.orders, icon: Truck, label: t({ en: "Orders", ro: "Comenzi" }) },
+    { key: "voice", href: href.voice, icon: Mic, label: t({ en: "Voice", ro: "Voce" }) },
+    { key: "monitor", href: href.monitor, icon: ShieldAlert, label: t({ en: "AI monitor", ro: "Monitor AI" }) },
   ];
   const active = route.page === "lead" ? "leads" : route.page;
   return (
@@ -42,8 +47,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         <span className="font-medium text-white">{t({ en: "Demo with made-up data", ro: "Demo cu date inventate" })}</span>
         <span className="mx-2 text-[var(--color-ink-400)]">·</span>
         {t({
-          en: "Every company, person and figure here is invented. The scoring and filters are the real code.",
-          ro: "Toate firmele, persoanele și cifrele sunt inventate. Scorul și filtrele sunt codul real.",
+          en: "Every company, person and figure here is invented. The scoring, filters, quote ranking, offer math and voice rules are the real code.",
+          ro: "Toate firmele, persoanele și cifrele sunt inventate. Scorul, filtrele, clasamentul ofertelor, calculul ofertei și regulile vocale sunt codul real.",
         })}
         <a href={REPO_URL} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-1 underline underline-offset-2 hover:text-white">
           <Code2 className="size-3" aria-hidden /> {t({ en: "Source", ro: "Cod sursă" })}

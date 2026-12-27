@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@import "@agent-vali/ui/theme.css";
+@import "@fontsource/fira-sans/400.css";
+@import "@fontsource/fira-sans/600.css";
+@import "@fontsource/fira-code/400.css";
+
+@source "../../../../packages/ui/src";
+@source "../../../../packages/ai-ui/src";
+
+/* next/font sets these in the web app; here the @fontsource families do. */
+:root {
+  --font-fira-sans: "Fira Sans";
+  --font-fira-code: "Fira Code";
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--color-canvas);
+}

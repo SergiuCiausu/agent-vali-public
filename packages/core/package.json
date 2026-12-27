@@ -3,8 +3,41 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Only the part of the shared core that the lead discovery code uses: guarding untrusted text before it reaches a model.",
-  "exports": { "./untrusted": "./src/untrusted.ts" },
-  "scripts": { "typecheck": "tsc --noEmit" },
-  "devDependencies": { "typescript": "^5.9.3" }
+  "description": "The shared business rules that the exported parts use: supplier quotes and offers, orders and delivery, Romanian voice commands, chat and AI safety rules. The rules that talk to the CRM stay private.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./format": "./src/format.ts",
+    "./chat_models": "./src/chat_models.ts",
+    "./days": "./src/days.ts",
+    "./ask_scope": "./src/ask_scope.ts",
+    "./screen_context": "./src/screen_context.ts",
+    "./voice": "./src/voice.ts",
+    "./voice_say": "./src/voice_say.ts",
+    "./voice_lexicon": "./src/voice_lexicon.ts",
+    "./voice_turn": "./src/voice_turn.ts",
+    "./voice_answer": "./src/voice_answer.ts",
+    "./voice_loop": "./src/voice_loop.ts",
+    "./tool_display": "./src/tool_display.ts",
+    "./tool_deal": "./src/tool_deal.ts",
+    "./need_details": "./src/need_details.ts",
+    "./chat_files": "./src/chat_files.ts",
+    "./item_scope": "./src/item_scope.ts",
+    "./untrusted": "./src/untrusted.ts",
+    "./offer_layout": "./src/offer_layout.ts",
+    "./email_body": "./src/email_body.ts",
+    "./google_oidc": "./src/google_oidc.ts",
+    "./romanian": "./src/romanian.ts",
+    "./ai_turn": "./src/ai_turn.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fflate": "0.8.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "5.1.1"
+  }
 }

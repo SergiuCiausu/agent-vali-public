@@ -1,0 +1,27 @@
+{
+  "name": "@agent-vali/ai-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./protocol": "./src/protocol.ts",
+    "./screen": "./src/screen.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "dependencies": {
+    "@agent-vali/core": "workspace:*",
+    "@agent-vali/ui": "workspace:*",
+    "lucide-react": "^1.76.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
