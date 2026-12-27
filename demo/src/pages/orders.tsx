@@ -1,126 +1,163 @@
-import { SectionHeader, StatusPill, type StatusTone } from "@agent-vali/ui";
-import { confirmationDue, findDifferences, orderEmailTemplate, orderSubtotal, orderTab, ORDER_STATUS_RO } from "@core/order_rules";
-import { isLate, lastExpected, margin, orderDelivered, partlyDelivered } from "@core/delivery_rules";
-import { itemStep, ITEM_STEPS, ITEM_STEP_LABEL, type ItemStep } from "@core/item_progress";
-import { addWorkingDays, holidayName, workingDaysBetween } from "@core/working_days";
-import { useI18n } from "../i18n";
-import { num } from "../format";
-import { Panel } from "../components/ui";
-import { CLIENT, DEAL_ITEMS, DEMO_TODAY, ORDERS, RATES, SELLER } from "../data/agent";
-import { CoreNote } from "./quotes";
+import { useState } from "react";
+import { ArrowRightLeft, Package } from "lucide-react";
+import { Button, cn, EmptyState, SectionHeader, StatusPill } from "@agent-vali/ui";
+import { useI18n, type Bi } from "../i18n";
+import { href } from "../router";
+import { DEMO_TODAY, STAGE_LABEL, useDeals, type Deal, type Stage } from "../data/deals";
+import { deliverySummary } from "../data/agent-calc";
+import { useFmt } from "../components/deals/kit";
+import { MoveDialog } from "../components/deals/move-dialog";
 
-const STEP_EN: Record<ItemStep, string> = {
-  identified: "identified", clarifying: "gathering details", requested: "asked a supplier", priced: "price in",
-  offered: "offered to client", ordered: "ordered", received: "received",
-};
-const TAB_TONE: Record<string, StatusTone> = { to_place: "neutral", waiting: "warn", transit: "neutral", late: "danger", delivered: "ok" };
-const TAB_EN: Record<string, string> = { to_place: "to place", waiting: "awaiting confirmation", transit: "in transit", late: "late", delivered: "delivered" };
-const TAB_RO: Record<string, string> = { to_place: "de plasat", waiting: "așteaptă confirmarea", transit: "în drum", late: "întârziată", delivered: "livrată" };
+type Tab = "to_place" | "waiting" | "transit" | "late" | "delivered";
 
+const TABS: Array<{ id: Tab; label: Bi; empty: Bi; stage?: Stage }> = [
+  { id: "to_place", label: { en: "To place", ro: "De plasat" }, empty: { en: "No opportunity in “Order confirmed”.", ro: "Nicio oportunitate în „Comandă confirmată”." }, stage: "Comandă confirmată" },
+  { id: "waiting", label: { en: "Placed", ro: "Plasate" }, empty: { en: "No opportunity in “Supplier order”.", ro: "Nicio oportunitate în „Comandă furnizor”." }, stage: "Comandă furnizor" },
+  { id: "transit", label: { en: "Being delivered", ro: "În livrare" }, empty: { en: "No opportunity in “Received from supplier”.", ro: "Nicio oportunitate în „Recepționat furnizor”." }, stage: "Recepționat furnizor" },
+  { id: "late", label: { en: "Late", ro: "Întârziate" }, empty: { en: "No order past its promised delivery date.", ro: "Nicio comandă trecută de data de livrare promisă." } },
+  { id: "delivered", label: { en: "Delivered", ro: "Livrate" }, empty: { en: "No opportunity in “Delivered”.", ro: "Nicio oportunitate în „Livrat”." }, stage: "Livrat" },
+];
+
+const rowsFor = (deals: Deal[], tab: (typeof TABS)[number]) =>
+  tab.id === "late" ? deals.filter((d) => deliverySummary(d).late.length > 0) : deals.filter((d) => d.stage === tab.stage);
+
+/** Mirrors the real app/(app)/comenzi/page.tsx + components/deals/orders-view.tsx. */
 export function OrdersPage() {
-  const { t, lang } = useI18n();
-  const steps = DEAL_ITEMS.map((i) => ({ ...i, step: itemStep(i.facts) }));
-  const counts = ITEM_STEPS.map((s) => ({ s, n: steps.filter((x) => x.step === s).length }));
-  const expected = lastExpected(ORDERS);
-  const costRon = ORDERS.reduce((s, o) => s + (orderSubtotal(o.lines) + o.deliveryCost) * (RATES[o.currency] ?? 1), 0);
-  const m = margin(41_800, Math.round(costRon * 100) / 100);
-  const holidays = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => `2026-12-${22 + n}`).map((d) => ({ d, name: holidayName(d) })).filter((x) => x.name);
-  const first = ORDERS[0]!;
-  const email = orderEmailTemplate({
-    supplierName: first.supplier, contactPerson: "Mihai Dobre", lines: first.lines.map((l) => ({ description: l.description, partCode: null, qty: l.qty, unit: l.unit, unitPrice: l.unitPrice })),
-    currency: first.currency, deliveryCost: first.deliveryCost, quoteRef: "oferta dvs. din 15 decembrie", deliveryAddress: "Str. Exemplului 10, Brașov",
-    billing: { name: SELLER.company, cui: null, regCom: null, address: null }, senderName: SELLER.name, senderPhone: null, reference: CLIENT.name,
-  });
-
+  const { t } = useI18n();
   return (
-    <div className="space-y-6">
+    <>
       <SectionHeader
-        eyebrow={t({ en: "Orders & delivery", ro: "Comenzi și livrări" })}
-        title={t({ en: `Where every piece is, for ${CLIENT.name}`, ro: `Unde e fiecare piesă, pentru ${CLIENT.name}` })}
+        title={t({ en: "Orders", ro: "Comenzi" })}
         meta={t({
-          en: `Today is ${DEMO_TODAY} in this demo. Deadlines count Romanian working days: weekends and public holidays don't count.`,
-          ro: `În demo, azi e ${DEMO_TODAY}. Termenele numără zile lucrătoare din România: fără weekenduri și sărbători legale.`,
+          en: "The opportunities in the order stages, by their stage in Opportunities: to place, placed, being delivered, late, delivered.",
+          ro: "Oportunitățile din etapele de comandă, după etapa lor din Oportunități: de plasat, plasate, în livrare, întârziate, livrate.",
         })}
       />
-      <CoreNote files="order_rules.ts · delivery_rules.ts · item_progress.ts · working_days.ts" />
+      <OrdersView />
+    </>
+  );
+}
 
-      <Panel title={t({ en: "Pieces by step", ro: "Piese pe pași" })} meta={`${steps.length} ${t({ en: "pieces", ro: "piese" })}`}>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs">
-          {counts.map(({ s, n }) => (
-            <div key={s} className="rounded-[var(--radius-sm)] bg-[var(--color-ink-50)] px-1 py-2">
-              <div className="tabular text-lg font-semibold text-[var(--color-ink-900)]">{n}</div>
-              <div className="text-[var(--color-ink-500)]">{lang === "en" ? STEP_EN[s] : ITEM_STEP_LABEL[s]}</div>
-            </div>
-          ))}
-        </div>
-        <ul className="mt-4 divide-y divide-[var(--color-ink-100)] text-sm">
-          {steps.map((i) => (
-            <li key={i.id} className="flex items-center justify-between gap-3 py-1.5">
-              <span className="text-[var(--color-ink-700)]">{i.description}</span>
-              <span className="flex items-center gap-2">
-                <span className="hidden gap-0.5 sm:flex" aria-hidden>
-                  {ITEM_STEPS.map((s, k) => (
-                    <span key={s} className="h-1.5 w-5 rounded-full" style={{ background: k <= ITEM_STEPS.indexOf(i.step) ? "var(--color-brand-500)" : "var(--color-ink-200)" }} />
-                  ))}
-                </span>
-                <span className="w-36 text-right text-xs text-[var(--color-ink-500)]">{lang === "en" ? STEP_EN[i.step] : ITEM_STEP_LABEL[i.step]}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+function OrdersView() {
+  const f = useFmt();
+  const { t } = f;
+  const deals = useDeals();
+  const [tab, setTab] = useState<Tab>("to_place");
+  const [moving, setMoving] = useState<Deal | null>(null);
+  const current = TABS.find((x) => x.id === tab)!;
+  const rows = rowsFor(deals, current);
+  // Plasate: the deal's delivery day is the date that matters; elsewhere the supplier's promise comes first.
+  const estimateFirst = tab === "waiting";
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {ORDERS.map((o) => {
-          const tab = orderTab(o, DEMO_TODAY);
-          const late = isLate(o, DEMO_TODAY);
-          const diffs = findDifferences(o.lines, o.lines.map((l) => ({ id: l.id, unitPrice: l.confirmedPrice, qty: l.confirmedQty })));
-          const askConfirm = o.status === "placed" && o.placedDay && confirmationDue(o.placedDay, DEMO_TODAY);
+  return (
+    <>
+      <div role="tablist" aria-label={t({ en: "Order state", ro: "Starea comenzilor" })} className="flex gap-1 overflow-x-auto border-b border-[var(--color-ink-100)]">
+        {TABS.map((x) => {
+          const n = rowsFor(deals, x).length;
           return (
-            <Panel key={o.id} title={o.supplier} meta={tab ? <StatusPill tone={TAB_TONE[tab] ?? "neutral"}>{lang === "en" ? TAB_EN[tab]! : TAB_RO[tab]!}</StatusPill> : undefined}>
-              <div className="text-xs text-[var(--color-ink-500)]">
-                {t({ en: "Status in the app: ", ro: "Stare în aplicație: " })}{ORDER_STATUS_RO[o.status]} · {t({ en: "placed", ro: "plasată" })} {o.placedDay ?? "–"} · {t({ en: "promised", ro: "promisă" })} {o.promisedDate ?? "–"}
-              </div>
-              <ul className="mt-2 space-y-1 text-sm">
-                {o.lines.map((l) => (
-                  <li key={l.id} className="flex justify-between gap-2">
-                    <span className="text-[var(--color-ink-700)]">{l.description}</span>
-                    <span className="tabular shrink-0 font-mono text-xs">{num(l.deliveredQty, lang)}/{num(l.qty, lang)} {l.unit}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-2 flex flex-wrap gap-1">
-                {late && o.promisedDate && <StatusPill tone="danger">{t({ en: `${workingDaysBetween(o.promisedDate, DEMO_TODAY)} working days late`, ro: `întârziată ${workingDaysBetween(o.promisedDate, DEMO_TODAY)} zile lucrătoare` })}</StatusPill>}
-                {partlyDelivered(o.lines) && <StatusPill tone="warn">{t({ en: "partly delivered", ro: "livrată parțial" })}</StatusPill>}
-                {orderDelivered(o.lines) && <StatusPill tone="ok">{t({ en: "all in", ro: "totul a sosit" })}</StatusPill>}
-                {askConfirm && <StatusPill tone="warn">{t({ en: "no confirmation after 2 working days: ask for it", ro: "fără confirmare după 2 zile lucrătoare: cere-o" })}</StatusPill>}
-                {diffs.map((d) => <StatusPill key={d.id} tone="danger">{t({ en: `confirmed ${d.confirmedPrice} instead of ${d.orderedPrice} ${o.currency}`, ro: `confirmat ${d.confirmedPrice} în loc de ${d.orderedPrice} ${o.currency}` })}</StatusPill>)}
-              </div>
-            </Panel>
+            <button
+              key={x.id}
+              id={`otab-${x.id}`}
+              role="tab"
+              aria-selected={tab === x.id}
+              aria-controls="orders-panel"
+              onClick={() => setTab(x.id)}
+              className={cn(
+                "-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium",
+                tab === x.id ? "border-[var(--color-brand-500)] text-[var(--color-brand-700)]" : "border-transparent text-[var(--color-ink-500)] hover:text-[var(--color-ink-900)]",
+              )}
+            >
+              {t(x.label)}
+              {n > 0 && <span className={cn("ml-1.5 font-mono text-xs", x.id === "late" ? "text-[var(--color-danger)]" : "text-[var(--color-ink-500)]")}>{n}</span>}
+            </button>
           );
         })}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title={t({ en: "The deal as a whole", ro: "Oportunitatea în ansamblu" })}>
-          <dl className="grid grid-cols-2 gap-y-1.5 text-sm">
-            <dt className="text-[var(--color-ink-500)]">{t({ en: "Last piece expected", ro: "Ultima piesă așteptată" })}</dt>
-            <dd className="text-right font-mono">{expected.day ?? "–"}{expected.unknown ? t({ en: " (one order has no date)", ro: " (o comandă fără dată)" }) : ""}</dd>
-            <dt className="text-[var(--color-ink-500)]">{t({ en: "Margin over orders' cost", ro: "Marjă peste costul comenzilor" })}</dt>
-            <dd className="text-right font-mono">{m ? `${m.pct}%` : "–"}</dd>
-            <dt className="text-[var(--color-ink-500)]">{t({ en: "Client reply due (2 working days)", ro: "Răspuns client (2 zile lucrătoare)" })}</dt>
-            <dd className="text-right font-mono">{addWorkingDays(DEMO_TODAY, 2)}</dd>
-          </dl>
-          <p className="mt-3 text-xs text-[var(--color-ink-500)]">
-            {t({ en: "Skipped as holidays this week: ", ro: "Sărbători sărite săptămâna asta: " })}
-            {holidays.map((h) => `${h.d} (${h.name})`).join(", ")}
-          </p>
-        </Panel>
-        <Panel title={t({ en: "Order email", ro: "Emailul de comandă" })} meta="orderEmailTemplate()">
-          <div className="text-sm font-medium text-[var(--color-ink-900)]">{email.subject}</div>
-          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded-[var(--radius-sm)] bg-[var(--color-ink-50)] p-3 font-sans text-xs text-[var(--color-ink-700)]">{email.body}</pre>
-        </Panel>
+      <div id="orders-panel" role="tabpanel" aria-labelledby={`otab-${tab}`} className="pt-4">
+        {!rows.length ? (
+          <EmptyState icon={Package} title={t({ en: "Nothing here", ro: "Nimic aici" })} description={t(current.empty)} />
+        ) : (
+          <div className="overflow-x-auto rounded-[var(--radius-lg)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]">
+            <table className="w-full min-w-[920px] text-sm">
+              <thead>
+                <tr className="border-b border-[var(--color-ink-100)] text-left text-xs text-[var(--color-ink-500)]">
+                  <th scope="col" className="px-4 py-2 font-medium">{t({ en: "Client / Opportunity", ro: "Client / Oportunitate" })}</th>
+                  <th scope="col" className="px-4 py-2 font-medium">{t({ en: "Stage", ro: "Etapă" })}</th>
+                  <th scope="col" className="px-4 py-2 font-medium">{t({ en: "In stage since", ro: "În etapă din" })}</th>
+                  <th scope="col" className="px-4 py-2 font-medium">{t({ en: "Suppliers", ro: "Furnizori" })}</th>
+                  <th scope="col" className="px-4 py-2 font-medium">{estimateFirst ? t({ en: "Delivery due", ro: "Termen livrare" }) : t({ en: "Delivery", ro: "Livrare" })}</th>
+                  <th scope="col" className="px-4 py-2 text-right font-medium">{t({ en: "Value", ro: "Valoare" })}</th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    <span className="sr-only">{t({ en: "Actions", ro: "Acțiuni" })}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-ink-100)]">
+                {rows.map((d) => {
+                  const s = deliverySummary(d);
+                  const late = s.late.length > 0;
+                  const orderNos = d.orders.map((o) => o.orderNo).filter(Boolean);
+                  const promised = s.last.day ? f.day(s.last.day) : null;
+                  const estimated = d.estimatedDelivery ? f.day(d.estimatedDelivery) : "–";
+                  const estimatedLate = !!d.estimatedDelivery && d.estimatedDelivery < DEMO_TODAY && d.stage !== "Livrat";
+                  return (
+                    <tr key={d.id}>
+                      <td className="px-4 py-2">
+                        <a href={href.deal(d.id, "comenzi")} className="font-medium text-[var(--color-brand-700)] hover:underline">
+                          {d.client ?? d.name}
+                        </a>
+                        {d.client && <p className="text-xs text-[var(--color-ink-500)]">{d.name}</p>}
+                      </td>
+                      <td className="px-4 py-2">
+                        <StatusPill tone={late ? "danger" : d.stage === "Comandă confirmată" || d.stage === "Comandă furnizor" ? "warn" : "ok"}>
+                          {late ? t({ en: "Late", ro: "Întârziată" }) : t(STAGE_LABEL[d.stage])}
+                        </StatusPill>
+                      </td>
+                      <td className="px-4 py-2 text-[var(--color-ink-700)]">{f.day(d.stageEntered)}</td>
+                      <td className="px-4 py-2 text-[var(--color-ink-700)]">
+                        {s.suppliers.length ? (
+                          <>
+                            {s.suppliers.join(", ")}
+                            {orderNos.length > 0 && <p className="font-mono text-xs text-[var(--color-ink-500)]">{t({ en: "no.", ro: "nr." })} {orderNos.join(", ")}</p>}
+                            {late && <p className="text-xs text-[var(--color-danger)]">{t({ en: "Late: ", ro: "Întârziate: " })}{s.lateSuppliers.join(", ")}</p>}
+                          </>
+                        ) : (
+                          <span className="text-[var(--color-ink-500)]">{t({ en: "no orders in the app", ro: "fără comenzi în aplicație" })}</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-2 text-[var(--color-ink-700)]">
+                        {estimateFirst ? (
+                          <>
+                            <span className={estimatedLate ? "font-medium text-[var(--color-danger)]" : "font-medium text-[var(--color-ink-900)]"}>{estimated}</span>
+                            {promised && <p className="text-xs text-[var(--color-ink-500)]">{t({ en: "promised by the supplier: ", ro: "promis de furnizor: " })}{promised}</p>}
+                          </>
+                        ) : (
+                          <>
+                            {promised && <p>{promised}</p>}
+                            <div className="inline-flex items-center gap-1 text-xs text-[var(--color-ink-500)]">
+                              {t({ en: "Delivery due:", ro: "Termen livrare:" })}
+                              <span className={estimatedLate ? "font-medium text-[var(--color-danger)]" : "font-medium text-[var(--color-ink-900)]"}>{estimated}</span>
+                            </div>
+                          </>
+                        )}
+                      </td>
+                      <td className="px-4 py-2 text-right text-[var(--color-ink-900)]">{d.amount !== null ? f.cur(d.amount) : "–"}</td>
+                      <td className="px-2 py-2 text-right">
+                        <Button size="sm" variant="ghost" onClick={() => setMoving(d)} aria-label={t({ en: `Move “${d.client ?? d.name}” to another stage`, ro: `Mută „${d.client ?? d.name}” în altă etapă` })}>
+                          <ArrowRightLeft className="size-4" aria-hidden />
+                          {t({ en: "Move", ro: "Mută" })}
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
-    </div>
+      {moving && <MoveDialog deal={moving} onClose={() => setMoving(null)} />}
+    </>
   );
 }

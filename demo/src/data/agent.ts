@@ -1,12 +1,10 @@
 /**
- * Invented data for the agent-vali screens (quotes, offer, orders, voice, AI monitor).
+ * Invented data for the agent-vali screens (the main deal's quotes, voice, AI monitor); the deals are in deals.ts.
  * Every company, person and figure is made up. The functions that work on it are the real ones from packages/core.
  */
 import type { CmpItem, CmpQuote } from "@core/compare_quotes";
 import type { RankProvider } from "@core/rank_quotes";
 import type { Rates } from "@core/fx_rates";
-import type { OrderStatus } from "@core/order_rules";
-import type { ItemFacts } from "@core/item_progress";
 import type { LexiconEntry } from "@core/voice_lexicon";
 
 /** The demo's "today": a Tuesday before Christmas, so working days skip the holidays. */
@@ -71,52 +69,6 @@ export const RFQS = [
   { id: "r3", providerId: "p3", provider: "Vector Industrial", channel: "web" as const, status: "answered", sentDay: "2026-12-16", itemIds: ["i2", "i3"] },
   { id: "r4", providerId: "p4", provider: "Atlas Fluid Systems", channel: "phone" as const, status: "answered", sentDay: "2026-12-16", itemIds: ["i1"] },
   { id: "r5", providerId: "p5", provider: "Delta Valve Trading", channel: "email" as const, status: "sent", sentDay: "2026-12-17", itemIds: ["i3"] },
-];
-
-/** Orders for an older deal, for the orders screen. */
-export type DemoOrder = {
-  id: string;
-  supplier: string;
-  status: OrderStatus;
-  placedDay: string | null;
-  promisedDate: string | null;
-  currency: string;
-  deliveryCost: number;
-  lines: Array<{ id: string; description: string; unit: string; qty: number; unitPrice: number; deliveredQty: number; confirmedPrice: number | null; confirmedQty: number | null }>;
-};
-
-export const ORDERS: DemoOrder[] = [
-  {
-    id: "o1", supplier: "Hidrotec Distribuție", status: "shipped", placedDay: "2026-12-08", promisedDate: "2026-12-18", currency: "RON", deliveryCost: 150,
-    lines: [
-      { id: "l1", description: "Pompă centrifugă 3 kW, inox", unit: "buc", qty: 2, unitPrice: 4890, deliveredQty: 1, confirmedPrice: 4890, confirmedQty: 2 },
-      { id: "l2", description: "Furtun PVC alimentar 1 inch", unit: "m", qty: 60, unitPrice: 31.5, deliveredQty: 0, confirmedPrice: 33.2, confirmedQty: 60 },
-    ],
-  },
-  {
-    id: "o2", supplier: "Nordflux GmbH", status: "confirmed", placedDay: "2026-12-10", promisedDate: "2027-01-08", currency: "EUR", deliveryCost: 60,
-    lines: [{ id: "l3", description: "Senzor de nivel capacitiv", unit: "buc", qty: 4, unitPrice: 212, deliveredQty: 0, confirmedPrice: 212, confirmedQty: 4 }],
-  },
-  {
-    id: "o3", supplier: "Vector Industrial", status: "delivered", placedDay: "2026-12-04", promisedDate: "2026-12-09", currency: "RON", deliveryCost: 0,
-    lines: [{ id: "l4", description: "Manometru glicerină 0–10 bar", unit: "buc", qty: 6, unitPrice: 92, deliveredQty: 6, confirmedPrice: 92, confirmedQty: 6 }],
-  },
-  {
-    id: "o4", supplier: "Atlas Fluid Systems", status: "placed", placedDay: "2026-12-17", promisedDate: null, currency: "USD", deliveryCost: 0,
-    lines: [{ id: "l5", description: "Robinet cu bilă DN50", unit: "buc", qty: 3, unitPrice: 148, deliveredQty: 0, confirmedPrice: null, confirmedQty: null }],
-  },
-];
-
-/** The deal's pieces and how far each got, for item_progress.ts. */
-export const DEAL_ITEMS: Array<{ id: string; description: string; facts: ItemFacts }> = [
-  { id: "d1", description: "Pompă centrifugă 3 kW, inox", facts: { requested: true, priced: true, offered: true, ordered: true, orderLines: [{ qty: 2, deliveredQty: 1 }] } },
-  { id: "d2", description: "Furtun PVC alimentar 1 inch", facts: { requested: true, priced: true, offered: true, ordered: true, orderLines: [{ qty: 60, deliveredQty: 0 }] } },
-  { id: "d3", description: "Manometru glicerină 0–10 bar", facts: { requested: true, priced: true, offered: true, ordered: true, orderLines: [{ qty: 6, deliveredQty: 6 }] } },
-  { id: "d4", description: "Senzor de nivel capacitiv", facts: { requested: true, priced: true, offered: true, ordered: true, orderLines: [{ qty: 4, deliveredQty: 0 }] } },
-  { id: "d5", description: "Robinet cu bilă DN50", facts: { requested: true, priced: true, offered: true, ordered: true, orderLines: [] } },
-  { id: "d6", description: "Tablou de comandă pompe", facts: { requested: true, clarifying: true, priced: false, offered: false, ordered: false, orderLines: [] } },
-  { id: "d7", description: "Vas de expansiune 50 l", facts: { requested: true, priced: true, offered: false, ordered: false, orderLines: [] } },
-  { id: "d8", description: "Filtru Y DN40", facts: { requested: false, priced: false, offered: false, ordered: false, orderLines: [] } },
 ];
 
 /** The names the voice screen knows: what speech recognition gets wrong is put right against these. */

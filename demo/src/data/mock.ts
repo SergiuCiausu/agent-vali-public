@@ -379,3 +379,97 @@ export const SEARCH_QUOTA = [
   { engine: "Serper", used: 1_642, cap: 2_500 },
   { engine: "Brave", used: 512, cap: 950 },
 ];
+
+// --- registry record, sends (lead page and Rulări) ---------------------------------
+
+/** A stable number from a string, so derived details don't move the shared random sequence. */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+const STREETS = ["Str. Fabricii", "Str. Industriilor", "Calea Uzinei", "Str. Meșteșugarilor", "Bd. Muncii", "Str. Atelierelor", "Str. Morii"];
+
+export interface RegistryRecord {
+  /** Trade register number, "J12/1234/2011". */
+  regCom: string;
+  /** Registration date, ISO day. */
+  registeredOn: string;
+  address: string;
+  /** A made-up landline in a range no one uses. */
+  phone: string;
+  vatPayer: boolean;
+  eInvoice: boolean;
+}
+
+/** What the free ANAF lookup returns for a company, invented from its id. */
+export function registryRecord(c: Company): RegistryRecord {
+  const r = mulberry32(hash(c.id));
+  const year = 1993 + Math.floor(r() * 28);
+  const month = 1 + Math.floor(r() * 12);
+  const day = 1 + Math.floor(r() * 28);
+  const countyNo = String(1 + Math.floor(r() * 40)).padStart(2, "0");
+  return {
+    regCom: `J${countyNo}/${100 + Math.floor(r() * 4800)}/${year}`,
+    registeredOn: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+    address: `${STREETS[Math.floor(r() * STREETS.length)]} nr. ${1 + Math.floor(r() * 120)}, ${c.city}`,
+    phone: `+40 300 000 ${String(100 + Math.floor(r() * 900))}`,
+    vatPayer: !c.vatCancelled && r() > 0.08,
+    eInvoice: r() > 0.2,
+  };
+}
+
+/** One confirmed live send, as the send audit records it. */
+export interface SendRow {
+  id: string;
+  kind: "sent" | "scheduled";
+  mode: "test" | "prod";
+  what: "outreach" | "offer" | "reply" | "meeting_invite";
+  companyId: string;
+  to: string;
+  /** Set when a test send was rerouted to the team inbox. */
+  routedTo: string | null;
+  subject: Bilingual;
+  actor: string;
+  confirmText: string | null;
+  daysAgo: number;
+  hour: number;
+  runId: string;
+}
+
+const people = COMPANIES.filter((c) => c.contacts.some((x) => x.kind === "person"));
+const personOf = (i: number) => {
+  const c = people[i % Math.max(1, people.length)]!;
+  return { c, email: c.contacts.find((x) => x.kind === "person")!.email };
+};
+
+export const SENDS: SendRow[] = [
+  { what: "outreach", mode: "prod", subject: { en: "Maintenance of the production lines", ro: "Mentenanța liniilor de producție" }, confirmText: "TRIMITE", daysAgo: 0, hour: 9 },
+  { what: "outreach", mode: "test", subject: { en: "A question about your packing line", ro: "O întrebare despre linia de ambalare" }, confirmText: null, daysAgo: 0, hour: 8 },
+  { what: "meeting_invite", mode: "prod", subject: { en: "Site audit, Thursday 10:00", ro: "Audit la fața locului, joi 10:00" }, confirmText: "TRIMITE", daysAgo: 1, hour: 15 },
+  { what: "offer", mode: "prod", subject: { en: "Offer: spare parts kit and service plan", ro: "Ofertă: kit de piese și plan de service" }, confirmText: "TRIMITE", daysAgo: 2, hour: 11 },
+  { what: "reply", mode: "prod", subject: { en: "Re: Maintenance of the production lines", ro: "Re: Mentenanța liniilor de producție" }, confirmText: null, daysAgo: 3, hour: 16 },
+  { what: "outreach", mode: "test", subject: { en: "Cutting downtime on the compressors", ro: "Mai puține opriri la compresoare" }, confirmText: null, daysAgo: 4, hour: 10 },
+].map((s, i) => {
+  const p = personOf(i * 3 + 1);
+  return {
+    ...s,
+    what: s.what as SendRow["what"],
+    mode: s.mode as SendRow["mode"],
+    id: `send-${i}`,
+    kind: "sent" as const,
+    companyId: p.c.id,
+    to: p.email,
+    routedTo: s.mode === "test" ? "echipa@agent-vali.example.com" : null,
+    actor: ["user_demo_a1b2c3", "user_demo_f4e5d6"][i % 2]!,
+    runId: `send-outreach-${String(i + 1).padStart(3, "0")}`,
+  };
+});
+
+/** Sends held until the sending window opens (weekdays, office hours). */
+export const SCHEDULED_SENDS: Array<{ id: string; what: "outreach" | "offer"; companyId: string | null; inHours: number; actor: string }> = [
+  { id: "sch-1", what: "outreach", companyId: personOf(7).c.id, inHours: 14, actor: "user_demo_a1b2c3" },
+  { id: "sch-2", what: "offer", companyId: personOf(11).c.id, inHours: 38, actor: "user_demo_f4e5d6" },
+  { id: "sch-3", what: "outreach", companyId: null, inHours: 14, actor: "user_demo_a1b2c3" },
+];

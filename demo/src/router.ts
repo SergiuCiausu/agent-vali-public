@@ -1,39 +1,56 @@
 import { useEffect, useState } from "react";
 
-/** Hash routes, so the static build needs no server rewrites: #/leads, #/leads/<id>. */
+/**
+ * Hash routes, so the static build needs no server rewrites. The paths follow the real
+ * app's (#/deals, #/comenzi, #/monitor-ai…), with "#/" as "Azi" instead of the voice home.
+ */
 export type Route =
   | { page: "dashboard" }
+  | { page: "voice" }
   | { page: "leads" }
   | { page: "lead"; id: string; tab: string }
-  | { page: "run" }
-  | { page: "assistant" }
-  | { page: "quotes" }
-  | { page: "offer" }
+  | { page: "runs" }
+  | { page: "deals" }
+  | { page: "deal"; id: string; tab: string }
   | { page: "orders" }
-  | { page: "voice" }
-  | { page: "monitor" };
+  | { page: "deliveries" }
+  | { page: "assistant" }
+  | { page: "monitor" }
+  | { page: "more" };
 
 export function parse(hash: string): Route {
-  const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-  if (parts[0] === "leads" && parts[1]) return { page: "lead", id: decodeURIComponent(parts[1]), tab: parts[2] ?? "overview" };
-  if (parts[0] === "leads") return { page: "leads" };
-  if (parts[0] === "run") return { page: "run" };
-  if (parts[0] === "assistant") return { page: "assistant" };
-  for (const p of ["quotes", "offer", "orders", "voice", "monitor"] as const) if (parts[0] === p) return { page: p };
-  return { page: "dashboard" };
+  const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  const [a, b, c] = parts;
+  if (a === "leads" && b) return { page: "lead", id: b, tab: c ?? "overview" };
+  if (a === "deals" && b) return { page: "deal", id: b, tab: c ?? "acum" };
+  const simple: Record<string, Route["page"]> = {
+    voce: "voice",
+    leads: "leads",
+    runs: "runs",
+    deals: "deals",
+    comenzi: "orders",
+    livrari: "deliveries",
+    assistant: "assistant",
+    "monitor-ai": "monitor",
+    "mai-mult": "more",
+  };
+  const page = a ? simple[a] : undefined;
+  return page ? ({ page } as Route) : { page: "dashboard" };
 }
 
 export const href = {
   dashboard: "#/",
+  voice: "#/voce",
   leads: "#/leads",
   lead: (id: string, tab?: string) => `#/leads/${encodeURIComponent(id)}${tab && tab !== "overview" ? `/${tab}` : ""}`,
-  run: "#/run",
+  runs: "#/runs",
+  deals: "#/deals",
+  deal: (id: string, tab?: string) => `#/deals/${encodeURIComponent(id)}${tab && tab !== "acum" ? `/${tab}` : ""}`,
+  orders: "#/comenzi",
+  deliveries: "#/livrari",
   assistant: "#/assistant",
-  quotes: "#/quotes",
-  offer: "#/offer",
-  orders: "#/orders",
-  voice: "#/voice",
-  monitor: "#/monitor",
+  monitor: "#/monitor-ai",
+  more: "#/mai-mult",
 };
 
 export function useRoute(): Route {

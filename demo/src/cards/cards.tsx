@@ -1,7 +1,6 @@
 /**
- * Chat cards for the demo assistant. They are written for the demo, not
- * copied from the app: the data is made up, and the columns, their order and
- * their number differ from the app's own cards.
+ * Prospecting cards for the demo assistant, in the frame the app's chat cards use
+ * (a white section, a small header with a count, rows in cells). The data is made up.
  */
 import type { ReactNode } from "react";
 import { StatusPill } from "@agent-vali/ui";
@@ -13,15 +12,20 @@ import { SPENT_TODAY } from "../data/mock";
 import { BUDGETS, LEADS, type Lead } from "../data/pipeline";
 import { REASON, ROLE, tierLabel, tierTone } from "../labels";
 
-function CardFrame({ title, meta, children }: { title: string; meta?: string; children: ReactNode }) {
+export const linkAction = "inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--color-brand-700)] hover:underline";
+
+/** The chat card's frame: title and count in a small header, an action on the right. */
+export function CardFrame({ title, meta, action, children }: { title: string; meta?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-ink-200)] bg-[var(--color-surface)]">
-      <div className="flex items-baseline justify-between gap-3 border-b border-[var(--color-ink-100)] bg-[var(--color-ink-50)] px-3 py-2">
-        <span className="text-sm font-semibold">{title}</span>
-        {meta && <span className="tabular text-xs text-[var(--color-ink-500)]">{meta}</span>}
-      </div>
+    <section className="overflow-clip rounded-[var(--radius-lg)] border border-[var(--color-ink-100)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]">
+      <header className="flex items-center justify-between gap-2 border-b border-[var(--color-ink-100)] px-3 py-2">
+        <h3 title={title} className="min-w-0 truncate text-xs font-semibold text-[var(--color-ink-900)]">
+          {title} {meta !== undefined && <span className="font-mono font-normal text-[var(--color-ink-500)]">{meta}</span>}
+        </h3>
+        {action}
+      </header>
       {children}
-    </div>
+    </section>
   );
 }
 
@@ -56,6 +60,9 @@ const LeadLink = ({ l }: { l: Lead }) => (
 
 const live = LEADS.filter((l) => !l.score.rejected);
 
+/** The best scored lead with a person to talk to: the one the "people" and "why" answers are about. */
+export const topHot = live.find((l) => l.score.tier === "hot" && l.contacts.some((c) => c.kind === "person")) ?? LEADS[0]!;
+
 /** "This week": next step, company, due day. Grouped by channel. */
 export function WeekCard() {
   const { t } = useI18n();
@@ -73,7 +80,7 @@ export function WeekCard() {
     { en: "Follow up on the email", ro: "Revino la email" },
   ];
   return (
-    <CardFrame title={t({ en: "This week", ro: "Săptămâna aceasta" })} meta={String(hot.length)}>
+    <CardFrame title={t({ en: "This week", ro: "Săptămâna aceasta" })} meta={String(hot.length)} action={<a href={href.leads} className={linkAction}>{t({ en: "All", ro: "Toate" })}</a>}>
       <Grid
         cols="minmax(0,1.3fr) minmax(0,1.4fr) 3rem"
         head={[t({ en: "Next step", ro: "Pasul următor" }), t({ en: "Company", ro: "Firmă" }), t({ en: "Due", ro: "Când" })]}
@@ -92,7 +99,7 @@ export function BoardCard() {
     { title: { en: "Ready (hot)", ro: "Gata (fierbinți)" }, leads: live.filter((l) => l.stage === "contacts_found" && l.score.tier === "hot") },
   ];
   return (
-    <CardFrame title={t({ en: "Pipeline board", ro: "Tabla pipeline-ului" })} meta={String(live.length)}>
+    <CardFrame title={t({ en: "Pipeline board", ro: "Tabla pipeline-ului" })} meta={String(live.length)} action={<a href={href.leads} className={linkAction}>{t({ en: "All", ro: "Toate" })}</a>}>
       <div className="grid gap-2 p-2 sm:grid-cols-3">
         {lanes.map((lane) => (
           <div key={lane.title.en} className="rounded-[var(--radius-sm)] bg-[var(--color-ink-50)] p-2">
@@ -164,7 +171,7 @@ export function QueueCard() {
     { label: { en: "Needs review", ro: "De verificat" }, tone: "neutral" },
   ];
   return (
-    <CardFrame title={t({ en: "Outreach queue", ro: "Coada de mesaje" })} meta={String(queue.length)}>
+    <CardFrame title={t({ en: "Outreach queue", ro: "Coada de mesaje" })} meta={String(queue.length)} action={<a href={href.leads} className={linkAction}>{t({ en: "All", ro: "Toate" })}</a>}>
       <Grid
         cols="7.5rem minmax(0,1.6fr) 4rem"
         head={[t({ en: "Status", ro: "Stare" }), t({ en: "Lead", ro: "Lead" }), t({ en: "Via", ro: "Prin" })]}
