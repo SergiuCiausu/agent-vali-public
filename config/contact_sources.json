@@ -1,0 +1,119 @@
+{
+  "_doc": "Sub-phase C contact-source waterfall (plan.md 3.9). Mirrored to Convex by `tsx src/scripts/seed_convex.ts --only config`.",
+  "max_search_queries_per_lead": 12,
+  "_search_engines_doc": "Tried in order. serper_free: our own count of the 2,500 one-time signup queries. brave: stops at 950 a month, inside the $5 monthly credit. When one runs out the search moves to the next by itself. Mirrored to Convex: re-run tsx src/scripts/seed_convex.ts --only config after changing this.",
+  "search_engines": [
+    {
+      "engine": "serper_free",
+      "limit": 2500,
+      "period": "lifetime"
+    },
+    {
+      "engine": "brave",
+      "limit": 950,
+      "period": "month"
+    }
+  ],
+  "max_website_pages": 5,
+  "website_paths": [
+    "",
+    "/contact",
+    "/contacte",
+    "/despre-noi",
+    "/despre",
+    "/echipa",
+    "/cariere",
+    "/about",
+    "/about-us",
+    "/team"
+  ],
+  "_company_pages_doc": "Pages read for the activity summary (convex/cs_companySite.ts), on top of matching links found on the homepage.",
+  "max_company_pages": 8,
+  "company_page_chars": 6000,
+  "company_paths": [
+    "/produse",
+    "/servicii",
+    "/portofoliu",
+    "/proiecte",
+    "/referinte",
+    "/clienti",
+    "/parteneri",
+    "/despre-noi",
+    "/despre",
+    "/about",
+    "/products",
+    "/services",
+    "/references",
+    "/projects"
+  ],
+  "_xray_role_groups_doc": "Ladder groups (PRIORITY_LADDER in packages/prospect/core/role_groups.ts) are searched first, in ladder order, then job ads/press/social, then the rest. Secretariat isn't here: it comes from the company site.",
+  "xray_role_groups": [
+    "maintenance",
+    "maintenance_technician",
+    "production",
+    "procurement",
+    "ownership_decision_makers",
+    "supply_chain",
+    "plant_leadership",
+    "quality",
+    "commercial_finance_hr"
+  ],
+  "xray_titles_per_group": 4,
+  "role_inboxes": {
+    "general": [
+      "office",
+      "contact",
+      "info",
+      "secretariat",
+      "receptie"
+    ],
+    "maintenance": [
+      "mentenanta",
+      "tehnic",
+      "service"
+    ],
+    "production": [
+      "productie"
+    ],
+    "supply_chain": [
+      "logistica",
+      "depozit",
+      "transport"
+    ],
+    "procurement": [
+      "achizitii",
+      "aprovizionare"
+    ],
+    "quality": [
+      "calitate"
+    ],
+    "commercial_finance_hr": [
+      "vanzari",
+      "comercial",
+      "contabilitate",
+      "hr",
+      "resurse.umane"
+    ]
+  },
+  "job_boards": [
+    "ejobs.ro",
+    "bestjobs.eu",
+    "hipo.ro",
+    "olx.ro",
+    "linkedin.com/jobs"
+  ],
+  "social_sites": [
+    "facebook.com",
+    "instagram.com"
+  ],
+  "apify_min_employees": 50,
+  "_research_sector_sites_doc": "Trade magazines and associations that contact-research searches, by 2-digit CAEN division, plus shared ones under default. Extend freely. Mirrored to Convex: re-run tsx src/scripts/seed_convex.ts --only config after changing this.",
+  "research_sector_sites": {
+    "default": { "trade": [], "associations": [] },
+    "10": { "trade": [], "associations": ["romalimenta.ro"] },
+    "11": { "trade": [], "associations": ["romalimenta.ro"] },
+    "41": { "trade": ["agendaconstructiilor.ro"], "associations": [] },
+    "42": { "trade": ["agendaconstructiilor.ro"], "associations": [] },
+    "43": { "trade": ["agendaconstructiilor.ro"], "associations": [] }
+  }
+}

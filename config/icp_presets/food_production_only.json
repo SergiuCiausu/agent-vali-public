@@ -1,0 +1,12 @@
+{
+  "preset_name": "food_production_only",
+  "display_name": "Doar producție alimentară",
+  "caen_groups": ["food_production", "beverages"],
+  "counties": ["CT", "TL", "IL", "CL"],
+  "employees_min": 20,
+  "employees_max": 500,
+  "revenue_min_eur": 500000,
+  "exclude_dissolved": true,
+  "exclude_vat_cancelled": true,
+  "max_results": 50
+}

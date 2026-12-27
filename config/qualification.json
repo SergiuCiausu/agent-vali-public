@@ -1,0 +1,46 @@
+{
+  "icp_name": "ro_factories_default",
+  "_doc": "Scoring rules for packages/prospect/core/icp_score.ts (pipeline-50-plan.md, Batch 1). job_titles, departments: role groups from factory_titles.json, matched against the lead's contacts. seniorities: owner, director, manager (from the contact, or read from the title). Tiers: a manufacturing company in range with no contacts scores about 55 (warm); it reaches hot only once a contact in a target role is found. reject_if: any match moves a discovered lead to rejected, with the rule as the reason; unknown values never reject.",
+  "industries": ["Metal", "Food", "Furniture", "Plastics", "Textiles", "Automotive", "Chemicals", "Building", "Machinery", "Manufacturing"],
+  "caen_divisions": ["10", "11", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"],
+  "company_size_min": 20,
+  "company_size_max": 800,
+  "locations": ["RO"],
+  "exclude_locations": [],
+  "job_titles": ["maintenance", "production", "plant_leadership", "operations"],
+  "seniorities": ["owner", "director", "manager"],
+  "departments": ["maintenance", "maintenance_technician", "production", "plant_leadership", "operations", "engineering", "quality", "supply_chain", "procurement"],
+  "exclude_titles": [],
+  "technologies": [],
+  "keywords": ["factory", "plant", "mill", "fabrică", "uzină", "producție", "producător"],
+  "scoring": {
+    "industry_match": 25,
+    "title_match": 25,
+    "size_in_range": 15,
+    "seniority_match": 15,
+    "location_match": 10,
+    "department_match": 10,
+    "keyword_match": 5,
+    "hiring_signal": 10,
+    "verified_role_inbox": 3,
+    "revenue_growth": 10,
+    "profitable": 5,
+    "investing": 5
+  },
+  "financial": {
+    "growth_min_pct": 10,
+    "investing_min_pct": 10
+  },
+  "reject_if": {
+    "anaf_inactive": true,
+    "vat_cancelled": false,
+    "employees_below": 10,
+    "revenue_below_ron": 1000000,
+    "legal_forms": ["PFA", "II", "IF"]
+  },
+  "tiers": {
+    "hot": 80,
+    "warm": 50,
+    "cold": 30
+  }
+}

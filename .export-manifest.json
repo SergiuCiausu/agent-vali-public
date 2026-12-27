@@ -1,0 +1,1040 @@
+{
+  "tool": "public-showcase",
+  "exported_at": "2026-12-27T11:57:19+00:00",
+  "config_hash": "9bc91aeb278cb284",
+  "ownership": {
+    "packages/prospect/core/icp_score.ts": "mine",
+    "packages/prospect/core/role_groups.ts": "mine",
+    "packages/prospect/core/contact_goals.ts": "mine",
+    "packages/prospect/core/filter_template.ts": "mine",
+    "packages/prospect/core/preset_expand.ts": "mine",
+    "packages/prospect/core/caen.ts": "mine",
+    "packages/prospect/core/mfp_filing.ts": "mine",
+    "packages/prospect/core/financials_queue.ts": "mine",
+    "packages/prospect/core/lead_refresh.ts": "mine",
+    "packages/prospect/core/company_line.ts": "mine",
+    "packages/prospect/core/ro_format.ts": "mine",
+    "packages/prospect/core/web_url.ts": "mine",
+    "packages/prospect/core/website.ts": "mine",
+    "packages/prospect/core/cs_names.ts": "mine",
+    "packages/prospect/core/email_check.ts": "mine",
+    "packages/prospect/core/search_status.ts": "mine",
+    "packages/prospect/core/budget.ts": "mine",
+    "packages/prospect/core/models.ts": "mine",
+    "packages/prospect/core/stub_signals.ts": "mine",
+    "packages/prospect/core/job_postings.ts": "mine",
+    "packages/prospect/core/job_ats.ts": "mine",
+    "packages/prospect/core/job_apify.ts": "mine",
+    "packages/prospect/core/seap.ts": "mine",
+    "packages/prospect/core/research_sources.ts": "mine",
+    "packages/prospect/core/contact_identity.ts": "mine",
+    "packages/prospect/core/contact_research.ts": "mine",
+    "packages/prospect/core/company_summary.ts": "mine",
+    "packages/prospect/core/audit_text.ts": "mine",
+    "packages/prospect/core/untrusted.ts": "mine",
+    "packages/prospect/core/schemas.ts": "mine",
+    "packages/prospect/core/lead_source.ts": "mine",
+    "packages/prospect/core/ids.ts": "mine",
+    "packages/prospect/core/vocab/lead.ts": "mine",
+    "packages/prospect/core/vocab/define.ts": "mine",
+    "packages/prospect/providers/email_pattern.ts": "mine",
+    "packages/prospect/providers/enrichment_types.ts": "mine",
+    "packages/core/src/untrusted.ts": "mine",
+    "packages/core/src/fx_rates.ts": "mine",
+    "packages/core/src/product_page.ts": "mine",
+    "packages/core/src/rfq_text.ts": "mine",
+    "packages/core/src/need_items.ts": "mine",
+    "packages/core/src/romanian.ts": "mine",
+    "packages/prospect/core/budget.test.ts": "mine",
+    "packages/prospect/core/company_line.test.ts": "mine",
+    "packages/prospect/core/company_summary.test.ts": "mine",
+    "packages/prospect/core/contact_goals.test.ts": "mine",
+    "packages/prospect/core/contact_identity.test.ts": "mine",
+    "packages/prospect/core/contact_research.test.ts": "mine",
+    "packages/prospect/core/email_check.test.ts": "mine",
+    "packages/prospect/core/financials_queue.test.ts": "mine",
+    "packages/prospect/core/job_apify.test.ts": "mine",
+    "packages/prospect/core/job_ats.test.ts": "mine",
+    "packages/prospect/core/job_postings.test.ts": "mine",
+    "packages/prospect/core/lead_refresh.test.ts": "mine",
+    "packages/prospect/core/mfp_filing.test.ts": "mine",
+    "packages/prospect/core/research_sources.test.ts": "mine",
+    "packages/prospect/core/ro_format.test.ts": "mine",
+    "packages/prospect/core/seap.test.ts": "mine",
+    "packages/prospect/core/website.test.ts": "mine",
+    "packages/prospect/core/__fixtures__/jobs/": "mine",
+    "packages/prospect/core/__fixtures__/seap/": "mine",
+    "tests/prospect/icp_score.test.ts": "mine",
+    "tests/prospect/role_groups.test.ts": "mine",
+    "tests/prospect/filter_template.test.ts": "mine",
+    "packages/prospect/package.json": "mine",
+    "packages/prospect/tsconfig.json": "mine",
+    "packages/prospect/vitest.config.mts": "mine",
+    "config/caen_factory_codes.json": "mine",
+    "config/factory_titles.json": "mine",
+    "config/judete.json": "mine",
+    "config/contact_sources.json": "mine",
+    "config/qualification.json": "mine",
+    "config/icp_presets/": "mine",
+    "convex/prospect/anaf.ts": "mine",
+    "convex/prospect/_ro_counties.ts": "mine",
+    "convex/prospect/actions_financials.ts": "mine",
+    "convex/prospect/actions_discoverMfp.ts": "mine",
+    "convex/prospect/listafirme.ts": "mine",
+    "convex/prospect/icpRescore.ts": "mine",
+    "convex/prospect/actions_scoreIcp.ts": "mine",
+    "convex/prospect/actions_discoverContacts.ts": "mine",
+    "convex/prospect/cs_search.ts": "mine",
+    "convex/prospect/cs_verify.ts": "mine",
+    "convex/prospect/cs_companySite.ts": "mine",
+    "convex/prospect/cs_html.ts": "mine",
+    "convex/prospect/cs_llm.ts": "mine",
+    "convex/prospect/searchQuota.ts": "mine",
+    "convex/prospect/providerCache.ts": "mine",
+    "convex/prospect/actions_jobPostings.ts": "mine",
+    "convex/prospect/actions_seap.ts": "mine",
+    "convex/prospect/actions_contactResearch.ts": "mine",
+    "scripts/prospect/import_mfp.ts": "mine",
+    "docs/prospect/lead-generation.md": "mine",
+    "docs/prospect/contact-research.md": "mine",
+    "packages/ui/": "mine",
+    "packages/scout/": "mine"
+  },
+  "files": {
+    "config/caen_factory_codes.json": {
+      "source_sha256": "87e26949c04e468775b378cf089f661ccb6af8cee9cb70ea1e769ed3054ab228",
+      "export_sha256": "06b0cdc16f9e5e7b191a4751c1dbb9e3f859573e54e83a8e1d9cd34cdc16afd6",
+      "size": 2684
+    },
+    "config/contact_sources.json": {
+      "source_sha256": "3fb1880d957cdadda6e636d91979b7ea12b8c88561cdaf918562aa1dd18e4be1",
+      "export_sha256": "b86f9fe02e1a182889d262055f40432c34c92a5356d48d18d0f1e248626e1f59",
+      "size": 3337
+    },
+    "config/factory_titles.json": {
+      "source_sha256": "e0259265420409989e67c60e2860620639b5db0f83ea3777e4da973dcef08668",
+      "export_sha256": "2be41117750d2325062c23d25d2f0d69c608563bb79ea087facc86ebd97441fd",
+      "size": 4605
+    },
+    "config/icp_presets/all_factories.json": {
+      "source_sha256": "8de913ac57297fbcdef1a27368c9f0feb69c2a83f919f5dcfaff4a5a2cd0ca49",
+      "export_sha256": "e572acad30ccd5086e7383e8c03077037f31d9b3267f9b1fe20449ff6e2f5e5a",
+      "size": 594
+    },
+    "config/icp_presets/anaf_direct.json": {
+      "source_sha256": "7eca70bd2df5ff7f7bcb2f575d8738cc565f5b7f3b86aaadbef3f336f42486aa",
+      "export_sha256": "cec7c7e0e9e97aa63affcb41dee5c2febfb43a9bcdb1605bf5478f38fb5f7d7c",
+      "size": 638
+    },
+    "config/icp_presets/food_production_only.json": {
+      "source_sha256": "4add866e46eaa180db2ca0a9a0e117083e447db9f08021b1b8c8e8e3fb50b7b9",
+      "export_sha256": "8a8d97428858e83eafb6ec4f32159bff5d0ca772cab7627247d0a1e4a70ca409",
+      "size": 343
+    },
+    "config/icp_presets/listafirme_default.json": {
+      "source_sha256": "f2fc6525d42fb2539cb495fd187a2dd5c2b66236ff989fb3934a8c909f093746",
+      "export_sha256": "bf53e33e0cfc44abef1eb2893b64ec7e2845e38ad6b6bd1255391b199d426e5b",
+      "size": 649
+    },
+    "config/judete.json": {
+      "source_sha256": "c80d592b6eb348c164303d5e80672727e0866944b886010d9e7c928cbd6f920e",
+      "export_sha256": "b591e115a62819147512f915320163be5dbeb476ee4d858505e5c835ab72f6cd",
+      "size": 870
+    },
+    "config/qualification.json": {
+      "source_sha256": "a60f787734e8779a9bb576d036dacc9e463bfca5a320d33543f84674fa12f1a1",
+      "export_sha256": "b27272a8be77d631776fa7dddf034eaabe00eb23d835856fdb97c5889da8be52",
+      "size": 2060
+    },
+    "convex/prospect/_ro_counties.ts": {
+      "source_sha256": "f09369e4f5ea93efaf31eafdadebf0205e8952ba1e8f17b365f8933ace21bc27",
+      "export_sha256": "38b8a2c9f25aedc9927285805b98381ea15fc9e5ae03c46ade4d3545259daa64",
+      "size": 3778
+    },
+    "convex/prospect/actions_contactResearch.ts": {
+      "source_sha256": "53def3150113488ba57d2d4b6f464a782f33de9e133742caec1fd011981a554b",
+      "export_sha256": "1a60f129deb3a316a0cdfc6ec27414559959afefda8f92ff82b3425ea722c41e",
+      "size": 17805
+    },
+    "convex/prospect/actions_discoverContacts.ts": {
+      "source_sha256": "2064e54a20305ed1e0640c60de0d62a67d53c282a11d5f36ab352013498f30d4",
+      "export_sha256": "dd0a2b7fce536d6e906140b67b06e51d5de8ee95be37d2d268407a662e261f42",
+      "size": 42058
+    },
+    "convex/prospect/actions_discoverMfp.ts": {
+      "source_sha256": "ea07a2f4e5bf0e0870256e43c73c762f69c7438625e9db1a0cde15660e53a955",
+      "export_sha256": "b5c98e827b84b182d3a7e6c196df8d22b8e68a09c0633dbc05bc734e4cb16cb6",
+      "size": 16802
+    },
+    "convex/prospect/actions_financials.ts": {
+      "source_sha256": "d2ee1767da4f34b5736ad28932542a2d770192c04f910ab2348d62ac091c445a",
+      "export_sha256": "47a0b6b0a3ade247dcb98f388be7f7e0f336f6229af62b3dd161a84cadc057b6",
+      "size": 10665
+    },
+    "convex/prospect/actions_jobPostings.ts": {
+      "source_sha256": "ab0f1c8ebb51d1723f2b538735e5c51dedd97dcd3d9efb515f41848a8ac43981",
+      "export_sha256": "8ed930e101b8beb5994f73d0109c8ff705b10d89285c0a2cf809279579225bac",
+      "size": 30759
+    },
+    "convex/prospect/actions_scoreIcp.ts": {
+      "source_sha256": "68ef8cf2867bae27f8cdc60a01cc8d162affb62e8b77d8dec7a6291754a29be8",
+      "export_sha256": "81fa7e586a3c68ded9c77ae93c321eb81a620c2c39a4f9e3e3991034e1cf2529",
+      "size": 5479
+    },
+    "convex/prospect/actions_seap.ts": {
+      "source_sha256": "dbfc4580cd87dafc658d7d7beb0316b57970392b4c688118131d4c55b1847f0d",
+      "export_sha256": "1d981d6b51d025a8210c58c11fa947938b55f76ba3ffe417404e04ff1121cd0f",
+      "size": 13699
+    },
+    "convex/prospect/anaf.ts": {
+      "source_sha256": "5419035262ba6de0e6255b6aef04fd0a20002d901b27da4801d85c36acf9a138",
+      "export_sha256": "077b49b224fe11f4eae48b20423f937bd050379b2fb6338e323cee89b1271d24",
+      "size": 6565
+    },
+    "convex/prospect/cs_companySite.ts": {
+      "source_sha256": "2a104926dc8bfc50fdd037045f95e35f67eff663061ecf920db20d8dd3216d53",
+      "export_sha256": "2f83c55ecce8c40576aa0c341ae1d837135b36f495e33835d8db896a2a0793bf",
+      "size": 8338
+    },
+    "convex/prospect/cs_html.ts": {
+      "source_sha256": "5fc10e563530255939fe94f940a203476f23704e232e982ebe329ae0dfc06b8b",
+      "export_sha256": "856f7f4f612a4ae6bcc5e7e421564439acee4342b8e6993c9f4f160522bca3dc",
+      "size": 5079
+    },
+    "convex/prospect/cs_llm.ts": {
+      "source_sha256": "b935aa001688bc60047a87d9f44946745b210f0790c99dc8071984b92cd00e9a",
+      "export_sha256": "87899c65ae4b37812c1145f96bbbb820d7953b1df5afe7d63872cdd80ef9d45d",
+      "size": 5300
+    },
+    "convex/prospect/cs_search.ts": {
+      "source_sha256": "15d4eb96c28fa4b4b3a5919d91382d9c44140c26f67941fc11e8030bb353ef2d",
+      "export_sha256": "aae6add059f77fc0ec612c5583566111f117252289af739e370cbc2bed5f1245",
+      "size": 10187
+    },
+    "convex/prospect/cs_verify.ts": {
+      "source_sha256": "e04804a6a747178159ca88a1dcace46a4d21b6004fcc078ff38749bd304a36e6",
+      "export_sha256": "5263c43e24b889f183c432258589aba19e0286893808a3ed97f2f048cdb9bfbd",
+      "size": 6200
+    },
+    "convex/prospect/icpRescore.ts": {
+      "source_sha256": "410e8b9cabc782569ee3dd4f2e4c8dc1fba1067ab71b6dcbad5d2e94085f470f",
+      "export_sha256": "366714f71460d6b2ec164edc2e8febff5a75e82bd6a9f0626282dcb2a63edd0d",
+      "size": 9777
+    },
+    "convex/prospect/listafirme.ts": {
+      "source_sha256": "f3738759b259ef1703c939a935bf84cf74e6028a027c6647fd84f39a6c7208c6",
+      "export_sha256": "91308cca72880ebab4732f5a274877ebebda29a7716f5bf95560446488b8bc64",
+      "size": 6325
+    },
+    "convex/prospect/providerCache.ts": {
+      "source_sha256": "cee2819a5b3083f95c2e492d2b29cb67c141745926908e62cbbfed64ff3fbdf8",
+      "export_sha256": "ab51847c198695e3827a420f9b41a3d55c81c6f19455e7395ff4041cb7291646",
+      "size": 2071
+    },
+    "convex/prospect/searchQuota.ts": {
+      "source_sha256": "fa06a9a02bb5d5a08358fdd2018d6415638f0676e622a654d3466d765b4e7d0a",
+      "export_sha256": "72c1397f3c9acd3998048e6b00ba9bb35cce244b66579ea50c4812cceab5aafa",
+      "size": 4544
+    },
+    "docs/prospect/contact-research.md": {
+      "source_sha256": "a95043312b330f09571b2004a0e5bd606a25f74d79ed4b78cb4e4c577e46c9ec",
+      "export_sha256": "6e5565cbf710b9ccdb35d4b0bfb4dee100fed116ddbd16958de32de53a48c1be",
+      "size": 11069
+    },
+    "docs/prospect/lead-generation.md": {
+      "source_sha256": "078b823aace8728963a923644a043596c06e6342314eb576db7f09a5fb48bda4",
+      "export_sha256": "a12e3fffa6d4cc24370784aa0aab2114937e6ce8d39c56b379026ddf4abf7b7a",
+      "size": 9056
+    },
+    "packages/core/src/fx_rates.ts": {
+      "source_sha256": "6717edd19f9793de92a2ee441ffda11735de80b26b8433e9c1e92ef830e5f9b9",
+      "export_sha256": "c3c50c8583eb16ca032adfa402a7dd9e7d12af4caaef1a059043deb4d5543a8b",
+      "size": 1451
+    },
+    "packages/core/src/need_items.ts": {
+      "source_sha256": "64da4b9c8a6e0df00f1646ee276e0afcbad3cdcdf81a422e7125259e8523a6d7",
+      "export_sha256": "9111d89b85ff286b154bdf7a97cfbb1212b5ff7ffbba4b2506fa29a35df3a591",
+      "size": 9283
+    },
+    "packages/core/src/product_page.ts": {
+      "source_sha256": "358ed1b04ebc5ff3ce52a37456097238585c0e04dd14ef2fd5fff8ca1ef512fc",
+      "export_sha256": "358ed1b04ebc5ff3ce52a37456097238585c0e04dd14ef2fd5fff8ca1ef512fc",
+      "size": 2996
+    },
+    "packages/core/src/rfq_text.ts": {
+      "source_sha256": "6523924127938e03ae7f1fa25c581954ca7b4dba36e017f77b59d2a050d23072",
+      "export_sha256": "6523924127938e03ae7f1fa25c581954ca7b4dba36e017f77b59d2a050d23072",
+      "size": 11207
+    },
+    "packages/core/src/romanian.ts": {
+      "source_sha256": "843adfdfe165d9da9c4019d81d3f73ad652cf011cf4c0ff6736cda68fb47a464",
+      "export_sha256": "570e325b276412ab77708a48b20e3f34fed5eb355ae2b361ffb7035f162ca306",
+      "size": 967
+    },
+    "packages/core/src/untrusted.ts": {
+      "source_sha256": "1d6d3b46e9622dc6910d57060275a355e0bbf34021ee580cc6eac43061833bbd",
+      "export_sha256": "5e347725ec0975197610b222551b68019347fda949fbadbb13c30976445626c1",
+      "size": 6758
+    },
+    "packages/prospect/core/__fixtures__/jobs/anofm.json": {
+      "source_sha256": "a89eec06c8a42ec21155a9d191f7dcffdbdb7d9a2796849bf35e3a4faa7b2b2f",
+      "export_sha256": "536bf6c45ee00b0571870b7594ffb83ad311fe5c3c3127a2bcfcc13616fe6982",
+      "size": 8314
+    },
+    "packages/prospect/core/__fixtures__/jobs/ats_greenhouse.json": {
+      "source_sha256": "22d763d6bc924b954ed20fc0aabe1046581ed26329c83b6bd06e3161c4b46f97",
+      "export_sha256": "3f79e08fb29196f279a011331a4331bee97b637a57181070744dcce172b65cf0",
+      "size": 2312
+    },
+    "packages/prospect/core/__fixtures__/jobs/ats_lever.json": {
+      "source_sha256": "422281b2328db0131dda17c6c1d74354c36c2f86fb8ec68415ac0ad8dd6f9ea7",
+      "export_sha256": "0c565b3d34a6014b25b1bd11f36e926a17996b3d62bba57c217a60ac52a1a218",
+      "size": 2154
+    },
+    "packages/prospect/core/__fixtures__/jobs/ats_recruitee.json": {
+      "source_sha256": "80b829e6224d4989768ca8da855b8735f07b1f4ea0a8a56037ea13c6dd4697e4",
+      "export_sha256": "79326be5ac3bc83cda35237bac97e3ad43985496abe57e67102b2614ebd6b5e4",
+      "size": 1640
+    },
+    "packages/prospect/core/__fixtures__/jobs/ats_smartrecruiters.json": {
+      "source_sha256": "a0bc1129dcc13444d23c98ce8e8ff6844c6d9bec688c447d42a7d7a7d24ccad1",
+      "export_sha256": "4e8fa049e96fe31fcc8e4759f32de597381df4c81bbdb901ea77041f371dfc70",
+      "size": 4092
+    },
+    "packages/prospect/core/__fixtures__/jobs/ats_teamtailor.rss": {
+      "source_sha256": "47da7c730b3160cf09e640dd788b2d7ad1b32716213ebc3e73c82816815d36ce",
+      "export_sha256": "cfe29a93a342046134c1ddc29410a572a3c01f4f2d99a8f4f70254bdc4253656",
+      "size": 1972
+    },
+    "packages/prospect/core/__fixtures__/jobs/bestjobs.html": {
+      "source_sha256": "ecaa82df46e0495d315c394a4ab3e49d42be7695467df86e6131a9c44c681459",
+      "export_sha256": "1c784b0f18ccc86121eff3666702ff276d9e79822939ad3486d251f5d74d90fe",
+      "size": 2349
+    },
+    "packages/prospect/core/__fixtures__/jobs/ejobs.html": {
+      "source_sha256": "79e117d4ebf7dc0274b9e0c57dea28158c72e2e64c045d5e676fe5d54e496307",
+      "export_sha256": "489b1e6b66ff86dc1d963b2e7d55754792977932a3419000657dcc14885fcd2c",
+      "size": 11341
+    },
+    "packages/prospect/core/__fixtures__/jobs/hipo.html": {
+      "source_sha256": "197dbd4ab916bce4d7e9dcbc0383c81b9d0a6fac6024701612f692ba966ad43c",
+      "export_sha256": "7f48d0311b30dfe28cdcefad3caacc30c6a212cee028e028921f67cb2c46a9ee",
+      "size": 8525
+    },
+    "packages/prospect/core/__fixtures__/jobs/undelucram.html": {
+      "source_sha256": "40a88473d3752f5b61475a81c5f113c069c616fc73fa2ee2a9f00adc07d9c7df",
+      "export_sha256": "dc7e05b35425412eef1ea4ba0e57584140457b41cebbc1e907213ae3418cded2",
+      "size": 6136
+    },
+    "packages/prospect/core/__fixtures__/seap/ca_notice_contracts.json": {
+      "source_sha256": "e499ad2577aa1a898b45b736e82f561675652914bfcf6dc4c2f2c5ac7724b8c4",
+      "export_sha256": "d73d7d77d42db7b0841c785fd6af040f8976ea28af2ccf77f95c2ae0d4fd6aef",
+      "size": 5377
+    },
+    "packages/prospect/core/__fixtures__/seap/ca_notice_list.json": {
+      "source_sha256": "5d856f6e73f76774edb8ff1aa42fe7f068d6762d06810fa23707c77cedadaaae",
+      "export_sha256": "f920103ba988305283cd8cff87332fe0be80565f00194ea59a234da808ffa5a0",
+      "size": 4949
+    },
+    "packages/prospect/core/__fixtures__/seap/direct_list_authority.json": {
+      "source_sha256": "9221aa4c11ae7fc636eb8de52d032023ad9e9551d6475c7c7698ed7930f772f0",
+      "export_sha256": "e8f50afd6f3d412860a41bd96849fe55835916c3bcd7be15d3f9b79e765a949c",
+      "size": 3553
+    },
+    "packages/prospect/core/__fixtures__/seap/direct_list_supplier.json": {
+      "source_sha256": "e98bb048185efb01651a6ea707247fe6969e47026c0678936bb624c8aa3b8907",
+      "export_sha256": "47fd88d97df77c89cb178a04334e954543f2b7d5a2031a36758ab92779e79fca",
+      "size": 2861
+    },
+    "packages/prospect/core/__fixtures__/seap/direct_view.json": {
+      "source_sha256": "9bbfd8f488ce5497dde2a99154017788f12fac645a565a6d0c020a82c924ddb3",
+      "export_sha256": "f7679ba7f763ebfae21484498363b1bf1a161764eeefaf6d84c957cee43221f4",
+      "size": 3348
+    },
+    "packages/prospect/core/__fixtures__/seap/search_authorities_empty.json": {
+      "source_sha256": "a39396e0268bb520aaa180f2dc208160320ad0504e22456d8d7f6a31e8b815ae",
+      "export_sha256": "277e3f1ad963151b7824065aaf62f838be0e4356b70b05acbb0aff495d8deee2",
+      "size": 86
+    },
+    "packages/prospect/core/__fixtures__/seap/search_suppliers_cui.json": {
+      "source_sha256": "9d33b5e999172e4bb6f4b37369003a60222b4b2ed6c3de17e714e7f2c7214ba3",
+      "export_sha256": "9868f74e774fb6d2bef1cabc02404f52b7ea5e262e3797ffffdb102000e5e157",
+      "size": 198
+    },
+    "packages/prospect/core/__fixtures__/seap/search_suppliers_name.json": {
+      "source_sha256": "2e7763333fbe6f5133a9bee3707a4c9d75ce1ce34cf4004885ea600a23846f0d",
+      "export_sha256": "6a34d2ec7a7a0b26b002ca8316d4d1b7a5ce335b036fec921f4092e93bcf096a",
+      "size": 447
+    },
+    "packages/prospect/core/audit_text.ts": {
+      "source_sha256": "0f77c1bc76e04e3cd16a12d83f01c1d9c5895f249340a558175ccd51b92bc495",
+      "export_sha256": "3ab3250acbffd4b318c051a48c9a22ec1dda288acc916807c1ac4c31b65a7eff",
+      "size": 4133
+    },
+    "packages/prospect/core/budget.test.ts": {
+      "source_sha256": "94e907fdc0aa83792e94b6b415c3f0a949e08445976d49b38c41b90bce15eec7",
+      "export_sha256": "9c8dc774f19ce576894b86424bc440220cb60bf7676aa5ff58750970b58eae0a",
+      "size": 1290
+    },
+    "packages/prospect/core/budget.ts": {
+      "source_sha256": "2a2178e6bc11bd3348363c2067735f8f73431db7844bc5372952eef17d499e51",
+      "export_sha256": "c88568839f8b41e4c48aaff7b49d59d8ca2fce2390df5ff67db3fd3b682f5d56",
+      "size": 5154
+    },
+    "packages/prospect/core/caen.ts": {
+      "source_sha256": "a0bef8aa136a1ba502d01c6a88f81a34c567414df83aae9160f8df1dbffb08d2",
+      "export_sha256": "f363df199e9cbca3ac57d9df1d0cafc7ee58630a9b78f67d7887a4d3071cbd26",
+      "size": 3073
+    },
+    "packages/prospect/core/company_line.test.ts": {
+      "source_sha256": "343e3fdc53301018bf55bea6fe124a9ebc227bd8952b4f1b15cb54e8bb2dd28b",
+      "export_sha256": "621f37cd9ff4d3812aca15765a05727926be26b0058d45e7442b00d8bd815f41",
+      "size": 2920
+    },
+    "packages/prospect/core/company_line.ts": {
+      "source_sha256": "1c1943c9ccb8c3b357317e6525ea2e8845291c56d472ee4466566b3d93b02628",
+      "export_sha256": "0bf2ffd894feae01f9eeff2839e2cf84ecf6fa06d45b1ac7c5fde0bb48938447",
+      "size": 3068
+    },
+    "packages/prospect/core/company_summary.test.ts": {
+      "source_sha256": "825e7f5061d05886db908da3e5c090759c9060bdd0f09efc9cbfa097379930b3",
+      "export_sha256": "549cde4af46c708620ed7b30a6110e4d1fcc2e0ccad8ef2f486ce142390030ca",
+      "size": 7373
+    },
+    "packages/prospect/core/company_summary.ts": {
+      "source_sha256": "9a81212e7c2516f77020f66d8d4c814442f5397d9d8d682a1696a8b116fd139d",
+      "export_sha256": "3e4cc4b0609a1f3c5a9676d7887be3d10f098a0e6d24b522cd9b1de3f222810d",
+      "size": 10262
+    },
+    "packages/prospect/core/contact_goals.test.ts": {
+      "source_sha256": "d5a1a2dd43a0819f0b54477f3c09175876ced7b54a5ffeb17bdedeb935e000a2",
+      "export_sha256": "7c6159ee8b9f3e324692644c61dee532b4a37170ec7a652ac01f013cde6473e2",
+      "size": 4732
+    },
+    "packages/prospect/core/contact_goals.ts": {
+      "source_sha256": "37262cbd04e67c51346adc8ff1f42654004dbdb3d2b3d1c90f4bf81833abf23d",
+      "export_sha256": "82271baee92235493a6b46a5a68fce0cd56957b5ec227b2269c28e61d4185d3f",
+      "size": 3272
+    },
+    "packages/prospect/core/contact_identity.test.ts": {
+      "source_sha256": "0898bd76772a4a1d9dd151904b088d445d91ac7a36306161554321b684bae013",
+      "export_sha256": "1632d6197ad247eb80f015a6e22bbb28093c1ec9b4a2a22e0c394b7312f83e95",
+      "size": 9940
+    },
+    "packages/prospect/core/contact_identity.ts": {
+      "source_sha256": "aebdd8ca6539467a189010e1f82a406dbd8ee4d2e58cac40c4e6bf736f38d908",
+      "export_sha256": "8658ef3e254423ed5e32d175a332d8a5382d2eb815a2e6f57757d3f53b1ead59",
+      "size": 13746
+    },
+    "packages/prospect/core/contact_research.test.ts": {
+      "source_sha256": "bfa01c2af5aaaa35d1d28a9890228fc01cc118a80f6d372056640df3fbd0fc23",
+      "export_sha256": "a0c718e42e1ef3984fbac04932ee25622ebb744bd2ebaf4a92aa005320b9e87e",
+      "size": 8998
+    },
+    "packages/prospect/core/contact_research.ts": {
+      "source_sha256": "bcc5d536dde6fe5937732985c6440f85883359792e9dabb0f28922672ee3f5c7",
+      "export_sha256": "4c078467347a98e2aca2391a4651ebcdcb1b13d146bd4092a3cf829bca022e57",
+      "size": 10507
+    },
+    "packages/prospect/core/cs_names.ts": {
+      "source_sha256": "2161abbf4e197167ee46b3f9fd7e2d8bf085fed22d317f6eed75664a4544b9f9",
+      "export_sha256": "5ab0b84150cd7dbab112c4aa1053f0f06687a5bf2ae5eb4f266e5a1d22c89853",
+      "size": 6943
+    },
+    "packages/prospect/core/email_check.test.ts": {
+      "source_sha256": "2296de1fa334df83aeb35605575577c0f88abe4f5250839b39e938f62bcacb38",
+      "export_sha256": "232d4ee88ab2e0c96bde5548ff8869c4a1322e1be958aad8c0322ea7b83bdf1e",
+      "size": 7891
+    },
+    "packages/prospect/core/email_check.ts": {
+      "source_sha256": "054e3598624698990cbba7f39144d33abf90d3eb1c39d82fc22be4448c922dbe",
+      "export_sha256": "5adb6ac556263a46a7f9936979d6cc22631fe1bb3bab9507bdbcb3b9c678e311",
+      "size": 12526
+    },
+    "packages/prospect/core/filter_template.ts": {
+      "source_sha256": "c57edab0c009b1c6a851c019cfcacc92c8014c32f96b32b51a85280a54ae4b7b",
+      "export_sha256": "1aa713784b3d012fbe5691ec512c8f0c91e9cf3f8df34e94bd6aed7e769ffe71",
+      "size": 19827
+    },
+    "packages/prospect/core/financials_queue.test.ts": {
+      "source_sha256": "8460fd9b56e1c1ef10ca34c1de4701944e275d0fee0fa9042c140a8a92550b01",
+      "export_sha256": "c651d688bb09fc26c53c11a8b5acb235bdf692a16e07de574e10b71486cdce70",
+      "size": 1104
+    },
+    "packages/prospect/core/financials_queue.ts": {
+      "source_sha256": "c9daf80cce12ee00ddb33373486856b2b627e56725d12a783863b1167157a742",
+      "export_sha256": "4e923c76b04db211e2ec0dcb1e35b3944277c0fc0ee6a67923b3cd1fa80a0c90",
+      "size": 1109
+    },
+    "packages/prospect/core/icp_score.ts": {
+      "source_sha256": "1e3bd8fc387516d93ed16eef82b00e8156e8cd60ad32a147f1e52c17ffef6039",
+      "export_sha256": "cc12b410d019f27e7f460680db11010cbe379bb6217022bc3b8ebcdbfa96bea1",
+      "size": 16819
+    },
+    "packages/prospect/core/ids.ts": {
+      "source_sha256": "672f11673b12fcd70b3412f57d0bca5a06fa77e3339783c44d8180296e31cc25",
+      "export_sha256": "dce30dbc4fa4c0825e0340207c4711e985f4484feb7f5aa38f18f24d7637ddd6",
+      "size": 258
+    },
+    "packages/prospect/core/job_apify.test.ts": {
+      "source_sha256": "d9888f7f52e3102f168cead0363cde87126f454103241e53df137cf9e14aa889",
+      "export_sha256": "cd50d78c696a4086584d5ee19ae6f05d7287346df68208d0faaedd5a760d2079",
+      "size": 2056
+    },
+    "packages/prospect/core/job_apify.ts": {
+      "source_sha256": "f453e262d0b383e01f90368418592c108261255068a965a7c4bd3fd7e5d23e5a",
+      "export_sha256": "aecc7d25b2119c4eb649c93b5b67464f82afa1c6f068b3d9f9fa0eba886f5cd0",
+      "size": 4876
+    },
+    "packages/prospect/core/job_ats.test.ts": {
+      "source_sha256": "e446ba5601be20a5b40decb9e308875a547a160a1594801a5138e74cd6ab8c92",
+      "export_sha256": "14b600c534b95f3947474c32e88eed75aaf32679f67025d0d0949e821a86eae8",
+      "size": 5831
+    },
+    "packages/prospect/core/job_ats.ts": {
+      "source_sha256": "b62c5aba7b44331d2800465beb62df7f72ccf506a4d1d3b6848ca1585ab6d3f8",
+      "export_sha256": "0c675e94128457221b1558e2b6d36a0e87600037d1da2076af9293f45d9dde0f",
+      "size": 13378
+    },
+    "packages/prospect/core/job_postings.test.ts": {
+      "source_sha256": "85c018b8720662dddf3820476182de8c7447f37a8eb85ad59996afecbb7a8e21",
+      "export_sha256": "f52671d72a6df588ba050b555495faa25f644cbad6a3fe4282431b5bb0bc1a3b",
+      "size": 21007
+    },
+    "packages/prospect/core/job_postings.ts": {
+      "source_sha256": "1e31b623b6d71d0b124677b949979c47abcf318f14760dab0f9787c9a4041f32",
+      "export_sha256": "e8363559560880c157784deea1c4bdcd38fd99bca7b206e968a01b415b75a29e",
+      "size": 38575
+    },
+    "packages/prospect/core/lead_refresh.test.ts": {
+      "source_sha256": "5965e31a0789ab772875f94551f0a949e1c906e0958e6f2314625cea6a0608a3",
+      "export_sha256": "1b1f615d98cab8b218930dcff2abaa42833902f3882213045014169971e84872",
+      "size": 2906
+    },
+    "packages/prospect/core/lead_refresh.ts": {
+      "source_sha256": "2d3e21d1a7a91b9a0b8faeb521d1bcdf48cbed1007ccc954d80e9a6f2fccbca0",
+      "export_sha256": "60425969321637d695d61bad434534e866498590a5db152331aa74d2c21d5209",
+      "size": 2009
+    },
+    "packages/prospect/core/lead_source.ts": {
+      "source_sha256": "733b2ed5433a163b559d0e2205f61edbb86429b31416e5ada4625b020523647b",
+      "export_sha256": "59ea571def88b96f0ba4e866c73eabb4a3c2b8fc54fbcf77a97df993bbcf27d4",
+      "size": 1155
+    },
+    "packages/prospect/core/mfp_filing.test.ts": {
+      "source_sha256": "d3cbe5c6eafc174637a9f9b177cd47fc152d97b98d796f291e28c5990e8a0c9e",
+      "export_sha256": "50901c267b30b0c976553e27dab62e1360a76a8201b11025741eec2486a4683b",
+      "size": 1250
+    },
+    "packages/prospect/core/mfp_filing.ts": {
+      "source_sha256": "e6a2a6d4f1a0302ccd4dfcb8feaf9fadead7a2d5615a125ddd04d29851013638",
+      "export_sha256": "22721f7b32cbdec4068ba2b527cb15badab46317bb6477cfc19402f641c8af36",
+      "size": 1141
+    },
+    "packages/prospect/core/models.ts": {
+      "source_sha256": "02b7ca304ea662b01dcab74c82a575605cfebdc0fb5e8eb73ba1c01739d8025a",
+      "export_sha256": "3134e42f10d9adfc3b1d87077ca31d41721c3224f312198376d5c8645639e9ea",
+      "size": 5864
+    },
+    "packages/prospect/core/preset_expand.ts": {
+      "source_sha256": "82072448a909b15af344ba00b3a358c80762c3b582737d2aceec41372630c46a",
+      "export_sha256": "c72616564baaab0683276cf9fb7d98876ec15247deed053e66c1590d9565f73d",
+      "size": 2998
+    },
+    "packages/prospect/core/research_sources.test.ts": {
+      "source_sha256": "e8b126fd0cf63a7286e0476316a1d3bb234c8cc9c636e44a7497feedb71ea283",
+      "export_sha256": "9b192466ecf8d13a768735c4e9d06ca1ec47dc9392a8e46d4538e5d48f34ac28",
+      "size": 4267
+    },
+    "packages/prospect/core/research_sources.ts": {
+      "source_sha256": "250dc0ab39ca6c5ac154a20bda5f4bd32220831adce08c76eeac719b9543abd8",
+      "export_sha256": "3f4bb2a6f35db08a28cb90a9680853c93b683e031ecd8a97fc8385216876578f",
+      "size": 12026
+    },
+    "packages/prospect/core/ro_format.test.ts": {
+      "source_sha256": "7474502da3dbb1ab000a78ff183d7e9f74186ca7683154ab93ef79499b415b5a",
+      "export_sha256": "ceaaf8fac6135761d7cf0453d73bf30a6faed358ae35ce5084623c413e8da2bf",
+      "size": 5456
+    },
+    "packages/prospect/core/ro_format.ts": {
+      "source_sha256": "9dbe0146a5abd646f8b6d5a151d795df980d1b072250c493721b9a858f6784ba",
+      "export_sha256": "cc320f361e376b492883d725ea07c916c6cb85ba0be7bd15a469f826f7caf935",
+      "size": 9582
+    },
+    "packages/prospect/core/role_groups.ts": {
+      "source_sha256": "ce45c21bd46cc5586c42193ead9f11d493dff6823497ee4fde35b4816fa648f6",
+      "export_sha256": "faf5a90967b8a81735df6c9bff9019254c3bd0124ebf361a9f737d8e4ffb9aa7",
+      "size": 4118
+    },
+    "packages/prospect/core/schemas.ts": {
+      "source_sha256": "ddd4acca48067b1d68610faa0bc87ebc93809e949711d6f2843fe8d43b2c6176",
+      "export_sha256": "7927e0208f40264526e7674d4224e26b003bb3d9540e3b14a9a827fde308b018",
+      "size": 18941
+    },
+    "packages/prospect/core/seap.test.ts": {
+      "source_sha256": "8d7a4b698919906a88cdbd618d401e38a2215f03dbc590e8af6328203a7f53e2",
+      "export_sha256": "e935d0b213a0efc200641c91943df055ea3fcf95456026901fbd6bbd3217ef65",
+      "size": 8121
+    },
+    "packages/prospect/core/seap.ts": {
+      "source_sha256": "76d81d11f9824fc53f7f7f30baec6569384a418f34cb8d989d2ef43b277cc8fc",
+      "export_sha256": "4deb137f48f084d920d4a3a53d1d66c6c2cf9f23a58e1b62716e7c24c381dae6",
+      "size": 16884
+    },
+    "packages/prospect/core/search_status.ts": {
+      "source_sha256": "f69caba9cae3fe63edf388e714a444a2a30e74e5ae9017818a93d6eaf5200576",
+      "export_sha256": "27b492de639e82fb7d0c8464c15cff585488c97e12c74d04df30e02d0a8aef1b",
+      "size": 2892
+    },
+    "packages/prospect/core/stub_signals.ts": {
+      "source_sha256": "b8a2c5177d1d1d235de162e36dde6e1688648cfb00074dbe0133a70385ca802f",
+      "export_sha256": "9943e5c6369e88a24da990522ef322f379981b17c7f93dc2dbe6bdcc14fe959b",
+      "size": 1046
+    },
+    "packages/prospect/core/untrusted.ts": {
+      "source_sha256": "bc9cdde548f05279ae50ddf700d9fa14015b2b63503c6ce26eaa5c5205fd9bd8",
+      "export_sha256": "ecb94e962803b5aa73e5cf9aaeefa7ca26920dcf79be8adc15abc63f9aa97ac7",
+      "size": 252
+    },
+    "packages/prospect/core/vocab/define.ts": {
+      "source_sha256": "9ed51230b27114a61d87c3f8ad34414bf253c2ed50358ea39ef6a2c0fe5d61a3",
+      "export_sha256": "19d13b4bfb95d12ae59895d5f70bb48364daeafaae7899191c7d545bd8bf511e",
+      "size": 2849
+    },
+    "packages/prospect/core/vocab/lead.ts": {
+      "source_sha256": "7cf25627ae8794686ccb70feb0b5976874129c9362f28af81f6fe94e5ad2a1ea",
+      "export_sha256": "4ea8c288cf6ec9a38fdb37e5efcbef950f2ec5ce6be8c970922d313a3714779b",
+      "size": 2450
+    },
+    "packages/prospect/core/web_url.ts": {
+      "source_sha256": "8136824855f9965753581c0134441e8af54c8c52f3fbc1cacbb27f6efac6fa08",
+      "export_sha256": "0c605178133b5a9bb3a5d5d0bfff93d4d5f315859421ce83e43b1b62b7a01b11",
+      "size": 2380
+    },
+    "packages/prospect/core/website.test.ts": {
+      "source_sha256": "20916362a2fb4f89c301eaa21f9e47783dfbf0e5e5b8c3c8c014f0a89db48a0a",
+      "export_sha256": "9e556066f9a1938d320f52bf8ff1272246577bedc2b5faf670cb9772a63d26c6",
+      "size": 3303
+    },
+    "packages/prospect/core/website.ts": {
+      "source_sha256": "e2872033095d957f699fbb533f5f2e59eb9d412f37d3533eb154c7f6027be41f",
+      "export_sha256": "7c6a9cea30c37aa12cba1c34d4388dc7976cd0e582bc33ca09965f32f07eac83",
+      "size": 3997
+    },
+    "packages/prospect/package.json": {
+      "source_sha256": "22b32d1e9d9f87dbd6cd89b54a72f1e81c6fefd4f28dcd4435094a027e22a163",
+      "export_sha256": "b636ba1b556233009427929b0d70d44b889648bc324ae5cb284b1396e15e7593",
+      "size": 721
+    },
+    "packages/prospect/providers/email_pattern.ts": {
+      "source_sha256": "76d517be5ec3f3648e15afd297852d2f830af9c2d0aaa08cfdb538185b64f684",
+      "export_sha256": "9ea6751d92c6e3ed5ecf477ff73653a8f0e7319ec5b5b688a987c829b5772a49",
+      "size": 1868
+    },
+    "packages/prospect/providers/enrichment_types.ts": {
+      "source_sha256": "b6468cfa39bc6558c1417fae3569fd0b0d6822f9f22d728377d5b119c3dae1e0",
+      "export_sha256": "3f9358effba48a34c8c2011ea425ff74e224b71eedd09d591756ba44a9503967",
+      "size": 1402
+    },
+    "packages/prospect/tsconfig.json": {
+      "source_sha256": "a504f1583fb283eefca8b348ced7f9a956451db91863eec51620704ccbc1f1ba",
+      "export_sha256": "b00f2a893853a21e6bdc7acb0103e71e035424bfc488874b5dcb1ad196150863",
+      "size": 330
+    },
+    "packages/prospect/vitest.config.mts": {
+      "source_sha256": "323aa96b2d12f118d42060aaacceb847896842eb40207417b56d809b63037973",
+      "export_sha256": "afdb0a6d278090f72b3d67a587db7dfc409fe595e9a1f937a15b380e6f075108",
+      "size": 371
+    },
+    "packages/scout/package.json": {
+      "source_sha256": "512091ff09101948d05efd5372978d31fc12eb5d80377ffc94dfc479bd5ddf0c",
+      "export_sha256": "93cd9a703c375b0b1d8d6399d9abf95ea33f6c19a29a0fcc5d0633eff3e719da",
+      "size": 430
+    },
+    "packages/scout/src/ai.ts": {
+      "source_sha256": "826efcf5b6b7f58a7df4042ad13dea6c654476c8fac16a7c2b1c92b5c4236b4b",
+      "export_sha256": "4c445b2c54ae234b0fbe364e94a636c14088fbd811593ae36ee8a5769a15c365",
+      "size": 1814
+    },
+    "packages/scout/src/bearing.test.ts": {
+      "source_sha256": "a2e3db482aa9b0180be5966b435925e6eb11844f6e6bad2b39b114b3d30048a8",
+      "export_sha256": "a2e3db482aa9b0180be5966b435925e6eb11844f6e6bad2b39b114b3d30048a8",
+      "size": 2878
+    },
+    "packages/scout/src/bearing.ts": {
+      "source_sha256": "8510a53e202ff71b0e15e03225741f2f8bb30fe7df327f9217c5f045cffd13ca",
+      "export_sha256": "8510a53e202ff71b0e15e03225741f2f8bb30fe7df327f9217c5f045cffd13ca",
+      "size": 5871
+    },
+    "packages/scout/src/claude.ts": {
+      "source_sha256": "f97213f3a9803c3e518de9ee5585f51bebc54fbc5dddc6c8702def82a619a1bb",
+      "export_sha256": "3736ede0abc16fc48661e5638f27178cfd5369eae081ec980fce6e0243ecd622",
+      "size": 9781
+    },
+    "packages/scout/src/codes.ts": {
+      "source_sha256": "3e82c6c7d44230c5a1fd7d46008901178239e2928a6c33bc420edcb5eb8d53e7",
+      "export_sha256": "3ce264020a7d5bb224d72abd88b58859f139b07cab464087a9cf4c61be2395c3",
+      "size": 3675
+    },
+    "packages/scout/src/countries.ts": {
+      "source_sha256": "eb8166ed5560c8602f2eafd23cd5bb3cd946bc6343ba0b156f877e0d9e79eff3",
+      "export_sha256": "71752bcf5bc6d674ab2b8efd4d0ad4d39547c4f11cedd46c9dc70e8f2498c68f",
+      "size": 3190
+    },
+    "packages/scout/src/discover.test.ts": {
+      "source_sha256": "2d451f49da7749c013378d304d965221956942e1847fb17a70b3c4cfec10f055",
+      "export_sha256": "fc612776574a57ce3666f69f078b9b506e186b23d375276731617a08bc410690",
+      "size": 12656
+    },
+    "packages/scout/src/discover.ts": {
+      "source_sha256": "0d0894a90e9d5229e0cab6dc5d4ecd3684affe13a3047f329d9113b46207197a",
+      "export_sha256": "a8eba83b4cd684e0aeaceef306a09ec335e3bdfd1897abb03d6197485b7e189b",
+      "size": 17102
+    },
+    "packages/scout/src/discover_csv.ts": {
+      "source_sha256": "5bb9f9e58395437461f19e9d6ba63d1677b5a921e7be9c117a0531ddd4a1b15e",
+      "export_sha256": "f483ca51cb5d9228ac780c419c6091783bee4eaf585652f0157d4e3d301134f1",
+      "size": 2596
+    },
+    "packages/scout/src/discover_input.test.ts": {
+      "source_sha256": "fa325be90be2814a75aa4475bbf10835d9ee87c25c040e1d60a7a2af57d6d1da",
+      "export_sha256": "fa325be90be2814a75aa4475bbf10835d9ee87c25c040e1d60a7a2af57d6d1da",
+      "size": 4663
+    },
+    "packages/scout/src/discover_input.ts": {
+      "source_sha256": "ac56c308bf744f07208c6ca03f75164bb58678ca0262bd48e3b13cf396848e5b",
+      "export_sha256": "0a4994146a776a8c2d47f7c69ea13566bf32fe8118ca1ff0a1c2beec9110c3ca",
+      "size": 8154
+    },
+    "packages/scout/src/extract.test.ts": {
+      "source_sha256": "06132747b78dc21f78f4618175038ec7a4f9b1e0093292742695f70effd92ef6",
+      "export_sha256": "e6e0572f55eaac2d4909c25af39f8118ebfdcd856ad0a6879c082dfc36f2a2eb",
+      "size": 3801
+    },
+    "packages/scout/src/extract.ts": {
+      "source_sha256": "bcda99f7b9e1d1129988cd57a10c70d042a98883eaff2c8894a37c7718577af2",
+      "export_sha256": "ff98898cb38f720cadcb5190d09bc26f69e0e707806e717f711066545a7bf8d3",
+      "size": 12517
+    },
+    "packages/scout/src/fetcher.test.ts": {
+      "source_sha256": "a826e58bdea88e83f468909b19e5dd95114d8cfa933ec868583bc5d6af5d7927",
+      "export_sha256": "5124208670cf62e7b436bfe048191f9a390e6b27304f7156db47ebd9b2679fa5",
+      "size": 2635
+    },
+    "packages/scout/src/fetcher.ts": {
+      "source_sha256": "0e27a9a201e26b21908815978480ac62ef1211138168349bd0d5baa85503fae2",
+      "export_sha256": "69bf13cd20efae92d2fe2496b8f05a992a2c21e3f2abeca1a77e74aab677eb39",
+      "size": 7932
+    },
+    "packages/scout/src/file_cache.ts": {
+      "source_sha256": "da033afc0fb9ba8fa55b6addaed1eaa194ae2f314687dd654a606dcda9c8c0c9",
+      "export_sha256": "2bc78ddae23d22ebb0b72ed7b91cd75b3420178329f5ff34a25ba8360e2b6edc",
+      "size": 825
+    },
+    "packages/scout/src/find.ts": {
+      "source_sha256": "8db33b3f21b92f7fce7697ec86fb0d3e443179ae70f3267315d4a4388758f74f",
+      "export_sha256": "4f2b0b2136967aac4fa7fd6b4bd01237e957853afb0f788117e055de689797e3",
+      "size": 6429
+    },
+    "packages/scout/src/html.test.ts": {
+      "source_sha256": "c2bd0575d5f87dd7ee82724ab9c86faa294b7a77331afffc7a896ed458d0043c",
+      "export_sha256": "3bfbc8ff1d60ad03314fdeab3e48c8d03504733f3d8c5da15477ae214f105455",
+      "size": 612
+    },
+    "packages/scout/src/html.ts": {
+      "source_sha256": "c0ce350ffd6f4dfe27256f0a987e0973168be8b7896e7785d7959d13217918df",
+      "export_sha256": "f7df0ac46370d1755ef89625a3acd966ff1ff2006fa24665b428ad65d4cbedea",
+      "size": 3747
+    },
+    "packages/scout/src/index.ts": {
+      "source_sha256": "01e78f2cf567c57b274e3a74b5ead64c58e7a629fae29629a240290b4b3d0f4c",
+      "export_sha256": "fc9814d6fe5ba9f909f93f4f5964da42faf77f06727b16b65f2821712fdd9191",
+      "size": 1769
+    },
+    "packages/scout/src/kind.test.ts": {
+      "source_sha256": "69e2238ef251e12489a529283ebc6967e9fd473dd08b1da5143ef813a9252fef",
+      "export_sha256": "741d66199971a2d55996588f98703ed82084013d19b87bd71ef6897ef9f646f7",
+      "size": 4817
+    },
+    "packages/scout/src/kind.ts": {
+      "source_sha256": "906ddb697e6c5f217d466c3de6493baf11cd148060672eefaec6e2414e0a9022",
+      "export_sha256": "906ddb697e6c5f217d466c3de6493baf11cd148060672eefaec6e2414e0a9022",
+      "size": 8576
+    },
+    "packages/scout/src/lead_time.test.ts": {
+      "source_sha256": "0d0fee5c518ab4fe352b9f9bd24006f1959eacc9c640e5fa6b4160aa67548379",
+      "export_sha256": "0d0fee5c518ab4fe352b9f9bd24006f1959eacc9c640e5fa6b4160aa67548379",
+      "size": 2251
+    },
+    "packages/scout/src/lead_time.ts": {
+      "source_sha256": "9d7b01e50fa60bffca6f230b332384635872a6bf32214d48f967e8c1377932d8",
+      "export_sha256": "9d7b01e50fa60bffca6f230b332384635872a6bf32214d48f967e8c1377932d8",
+      "size": 2996
+    },
+    "packages/scout/src/match.test.ts": {
+      "source_sha256": "0cf6c628c000d62adf99392f225b75e6013efa69d0412676facb1cdd333a3cbe",
+      "export_sha256": "908d2cc95ed3d3bd89ec0ee38f80a08c08bf020d831be9b480b3ed196c87bcb8",
+      "size": 6665
+    },
+    "packages/scout/src/match.ts": {
+      "source_sha256": "5e13b02a0b6e18a9a5c11d57978c5034ae6fe4e8b33c840c633a2a20e7f5a7ce",
+      "export_sha256": "d85150a73f98719a1279e60bb47e387828a8f0769c64724adaf67e890eaee066",
+      "size": 8811
+    },
+    "packages/scout/src/memory_cache.ts": {
+      "source_sha256": "145a7caead7fef6009b16600f4d0bad937bac36c488e32a83f715931a1512381",
+      "export_sha256": "c7f94f6bde55b979701dcb0cfbb3ac012bcb357a59b6d56d644e75e5274fc94c",
+      "size": 943
+    },
+    "packages/scout/src/platform.test.ts": {
+      "source_sha256": "995d5417a6db4396b7e82774505251a754bf5081de575854bc15dbc6798ec23f",
+      "export_sha256": "7feb08a64e322bb22b279c9197055baabd2ed8bf1ed8a822a883e4604a93792f",
+      "size": 2364
+    },
+    "packages/scout/src/platform.ts": {
+      "source_sha256": "4ac910c468a0256b280adcb88adbb09224f6801874a033cc386a015d5e41d511",
+      "export_sha256": "b107bf2562dfc60d2062cf0c0e8a8caf9d40614a7b2f70e12a72e41243183337",
+      "size": 5917
+    },
+    "packages/scout/src/profile.test.ts": {
+      "source_sha256": "75eaeb1d3e1d03a6ee6c570eee278f7cf3d803cf109091f5a7d8aea462381a18",
+      "export_sha256": "9cf9d474821a731a7668529df776dcb9e6a3b7aa53cc9673b3d25280e76fdb36",
+      "size": 3927
+    },
+    "packages/scout/src/profile.ts": {
+      "source_sha256": "d9f3b911c851988c6479951fb6def2575d862e36e6e9cccd8402b1478dd885a8",
+      "export_sha256": "e505a0ca4274074cef5e2fc9054fa0bf6f306b55bf830be5358203395f5971eb",
+      "size": 10965
+    },
+    "packages/scout/src/rank.test.ts": {
+      "source_sha256": "de7935b9cd2ce7239ee73ec4492eba16f530c85fc308ff5aba3454a02773cfab",
+      "export_sha256": "baea0c295933caf56d7d85c0bf637971284382262e8920fc3ec03a622b1de23c",
+      "size": 3406
+    },
+    "packages/scout/src/rank.ts": {
+      "source_sha256": "22351a327e33d2515e09806518de723e63c478dd7ab74886e439012564d07831",
+      "export_sha256": "22351a327e33d2515e09806518de723e63c478dd7ab74886e439012564d07831",
+      "size": 4682
+    },
+    "packages/scout/src/robots.test.ts": {
+      "source_sha256": "cc67a9525d41698465f01a1e16faadeda241bd72977d6c60f9d47137fecc6b6e",
+      "export_sha256": "bc8595a6b022d38adb86b98e4eddd2d9a23fddef2f9202ef58f485419590448d",
+      "size": 1318
+    },
+    "packages/scout/src/robots.ts": {
+      "source_sha256": "c18aa4f784fb99672ed16982985575c04ecd0eed6c9190b4d371b7a2790a14df",
+      "export_sha256": "e33d70688928395fddac91f689be8359d8e628a821f5bfae2f5725970027c854",
+      "size": 2841
+    },
+    "packages/scout/src/scout.test.ts": {
+      "source_sha256": "9200a99f63246778d8483baded1cc36ad66a85fa10763f51cda0db994834ae0e",
+      "export_sha256": "a43e8911a6b79841a8970a68e12edf68b1d2baf1bf42d5f48434830328e3f737",
+      "size": 3619
+    },
+    "packages/scout/src/scout.ts": {
+      "source_sha256": "2f5d486f5b4c02a8c689d29de9173fc3b43c827fcadc80704a8caa80d7aaea9f",
+      "export_sha256": "94bc8dfa8ef95f0ef6f5ccf3386033d02efeef27ee79dc4154713a0342b814e9",
+      "size": 4461
+    },
+    "packages/scout/src/search.test.ts": {
+      "source_sha256": "82aa65a9a6abbba3946fe036875b06eead0329a8bcb51a8f4eaea4a5338f96b0",
+      "export_sha256": "030b5f904bf0ba3db6987904ce634d515eec6a70e6706c5bfce61cc34b8f819a",
+      "size": 3213
+    },
+    "packages/scout/src/search.ts": {
+      "source_sha256": "15df5235723b9a6e76412e0d160042d49a2989522897a84d92b0afc02b21c9bc",
+      "export_sha256": "bccb16b158519055f45c124c097f240fb12f10bb7ecd634affb13de9b8bc5e9c",
+      "size": 7314
+    },
+    "packages/scout/src/search_site.test.ts": {
+      "source_sha256": "3044d01e185e21fe25eaa4156138d50d1649054fea7e952556d21dca699b948b",
+      "export_sha256": "9b01337132d3854fc06465aab6f63008bb10b0d5c77752d68f2047157a5894b2",
+      "size": 7291
+    },
+    "packages/scout/src/search_site.ts": {
+      "source_sha256": "aa2008147a6c6dd511985e2ad192d96a1b385961ac3a1be2e4009fb711167425",
+      "export_sha256": "6e44aac91ef042aa95bf350de4a299c9338b00159e1aa9b84c6402bb19df4928",
+      "size": 5042
+    },
+    "packages/scout/src/serper_discover.test.ts": {
+      "source_sha256": "37daea99bd3bf5291ecd7c34241bb41fa6522e20d0034c7154ed225c8d69be1d",
+      "export_sha256": "dac93749858f013f666b04736b0c46d020699ad3f2f2f67e787f9182b74b43e8",
+      "size": 7632
+    },
+    "packages/scout/src/serper_discover.ts": {
+      "source_sha256": "3361772dc16b4915a3d550e25924045302e11e692c4d5cc0fc3bea92d67eef76",
+      "export_sha256": "6adc25ff3173c2ea275d1dc3f084abc07e0364effc81b61cc21d9e026e222a10",
+      "size": 13934
+    },
+    "packages/scout/src/sitemap.test.ts": {
+      "source_sha256": "8f07ac20da21346462b0383e71524c0ce9ee2a2ca59acaef97d654bd7db4cb9b",
+      "export_sha256": "ff051b0ceb3be0cce8e6d51f099e7179250c75031262016452cdee1502ea0c6e",
+      "size": 3245
+    },
+    "packages/scout/src/sitemap.ts": {
+      "source_sha256": "60efbf12d4ceefc5c01d8085bf9b9cea3d1215094af6b10f5aad646209bcc13d",
+      "export_sha256": "07f43ca3b4b5ef23cb4cf5308a5ad693740af303df0bb385906febbc71ad3370",
+      "size": 3947
+    },
+    "packages/scout/src/sizes.test.ts": {
+      "source_sha256": "551d7ead87ed483d7dc95c4de9921881b05be7e95d19d7b3690ed4e86a5f07ec",
+      "export_sha256": "551d7ead87ed483d7dc95c4de9921881b05be7e95d19d7b3690ed4e86a5f07ec",
+      "size": 1160
+    },
+    "packages/scout/src/sizes.ts": {
+      "source_sha256": "889a0709fb6683668f376690cafa906ef2801c94c62a4825fd62bfaa0f54d788",
+      "export_sha256": "889a0709fb6683668f376690cafa906ef2801c94c62a4825fd62bfaa0f54d788",
+      "size": 1637
+    },
+    "packages/scout/src/specs.ts": {
+      "source_sha256": "ce95bac610c3d6740892824bd581b0d4ec82336c820ca2cae0a72859aab371da",
+      "export_sha256": "57f0777c40e412083d5bc847b00655a8385b0dce20afb0a17bc6b30e8c3b3186",
+      "size": 3328
+    },
+    "packages/scout/src/strategies.ts": {
+      "source_sha256": "7a61d2b279f18326eb9ebe037f61efc6c44fbd28a45838d009d6a88312cd9e74",
+      "export_sha256": "226ca3b9ac7c9ca457478bce250896210024c5ddb7aec0871347bf52b21ec337",
+      "size": 5013
+    },
+    "packages/scout/src/supplier_page.test.ts": {
+      "source_sha256": "1a42b51b5565170bfa8a9e9f50168f3f7d59839d0661075c4be145199b596134",
+      "export_sha256": "7827c09f7de6b79c1928640845eea16802196484e3e25de9c035283724b186af",
+      "size": 4098
+    },
+    "packages/scout/src/supplier_page.ts": {
+      "source_sha256": "70c4cb659a198968db7b9f9c68a44920cb93869dd2c9287547f8d3111ab04d0c",
+      "export_sha256": "cb14bbb6ab06a4a52aa1300bb4b6a178b887bb8313221e838750e4812a69b1d9",
+      "size": 10017
+    },
+    "packages/scout/src/test_site.ts": {
+      "source_sha256": "f7219c84bdb5f8e1479b337be24b792084b26ecbace24a197dbb32d856fd9856",
+      "export_sha256": "49b664e92919f392b46775d1744c5daf3e9a9e41b3546e6df9b949dac3f3535a",
+      "size": 1097
+    },
+    "packages/scout/src/translate.test.ts": {
+      "source_sha256": "88407413c168acf3c159116dd5b1598616b7052be3eec977165737d982e50bbb",
+      "export_sha256": "88407413c168acf3c159116dd5b1598616b7052be3eec977165737d982e50bbb",
+      "size": 2319
+    },
+    "packages/scout/src/translate.ts": {
+      "source_sha256": "a47f1f1713311021815bad6376adfe6a11a194e83d91ddc434f933b5fc7d35d6",
+      "export_sha256": "d8fbae60bbb2021462242f5c387b43302bee6dcf5d2d5fb42d6bd42aa5f8ce0b",
+      "size": 5116
+    },
+    "packages/scout/src/units.test.ts": {
+      "source_sha256": "5d101ffe435f2a49dc32d49b81ac9590d619d9535fb1df6b77b94aae6781330b",
+      "export_sha256": "39fa71784cb7d89264ec51a8d8fc3204ec6c7030adf22dacb558606cb265538e",
+      "size": 1010
+    },
+    "packages/scout/src/units.ts": {
+      "source_sha256": "c17de8d45fdceb8a6b8ff4e34a8ef3c35863164619255fcd79ce9ce5c493d9fa",
+      "export_sha256": "a13377e4ec9a0f3c759c392ca3238e22419f1f794b4f629662e5ed9df2ab3e58",
+      "size": 2501
+    },
+    "packages/scout/tsconfig.json": {
+      "source_sha256": "b4dcab43a1b1a7bdfca3c1129bbac2643aebcf4c0617692e7496434496211115",
+      "export_sha256": "a8ee3f10c49bb9e3e8ce05044096d7e833a8062c92143155b07a20041fc1a67b",
+      "size": 245
+    },
+    "packages/ui/package.json": {
+      "source_sha256": "31ef0f43508d7221773622375bd8a67069f467976b9deb319f3e313e9e071539",
+      "export_sha256": "e0e9b7c23c58a79c98a73ba031366f3e0af6032db9ae504d61f31d3b0e16f72e",
+      "size": 576
+    },
+    "packages/ui/src/cn.ts": {
+      "source_sha256": "c2aa0cde88a8b5b5db7718003da1a345bdcce5f31085800b66ff0dddedfb0254",
+      "export_sha256": "53f3d3d070f0a9082934da25b875f9499855c2b0693868dd28be8c23d8730f68",
+      "size": 177
+    },
+    "packages/ui/src/components/button.tsx": {
+      "source_sha256": "199842e1fbfa4af9ed48e215538b980b25b54672bbbefa3098cf134e5c6b1ec6",
+      "export_sha256": "aadc53a20b3a072316dc751433778f98f35cef7fdbf3df93f3b143c750078baf",
+      "size": 1513
+    },
+    "packages/ui/src/components/card-grid.tsx": {
+      "source_sha256": "3cb90c244a27d60b50df93d934a67d31767dbfff8cecfabb7948bf98d7bce022",
+      "export_sha256": "3cb90c244a27d60b50df93d934a67d31767dbfff8cecfabb7948bf98d7bce022",
+      "size": 1791
+    },
+    "packages/ui/src/components/empty-state.tsx": {
+      "source_sha256": "fcc6cfffa60033e6e844f1959b870e37399b0ddf181fb4476939690a9113d05b",
+      "export_sha256": "bbd62df271416f976c63e5235ac50ef15da48de9c3c0fd1a0f165ba2d1361f5a",
+      "size": 872
+    },
+    "packages/ui/src/components/popup-dialog.tsx": {
+      "source_sha256": "030356b692b9bd5eb53ac4fa60b3d0bc733ff618a6bf2e9458809f7316a24cc2",
+      "export_sha256": "030356b692b9bd5eb53ac4fa60b3d0bc733ff618a6bf2e9458809f7316a24cc2",
+      "size": 4047
+    },
+    "packages/ui/src/components/progress-pill.tsx": {
+      "source_sha256": "32308e91e32d79f90fd72b805416a81a2f743f4f1442ff36ec308929b7dbbe15",
+      "export_sha256": "196636546c79ceb03afc06fb13745c5c709cbbf309f6884ce8d20ec6959de4ec",
+      "size": 969
+    },
+    "packages/ui/src/components/provider-contact.tsx": {
+      "source_sha256": "14f57f82add96393c10159aa6ae407b281d3798cb931d6e09f33bb1aff65c369",
+      "export_sha256": "14f57f82add96393c10159aa6ae407b281d3798cb931d6e09f33bb1aff65c369",
+      "size": 1756
+    },
+    "packages/ui/src/components/section-header.tsx": {
+      "source_sha256": "99df72adce2ee2b412216215416b832223d440d2ec1b8fcc4ff1743dd1a868f9",
+      "export_sha256": "99df72adce2ee2b412216215416b832223d440d2ec1b8fcc4ff1743dd1a868f9",
+      "size": 936
+    },
+    "packages/ui/src/components/segmented-progress.tsx": {
+      "source_sha256": "99ac1d785380d5ce07d1381539021041d505bc8b633b582113d75702db53481e",
+      "export_sha256": "ecc906e32500f7f18d8d05708f50c553366f3075f7721a6435749f70877fcbb9",
+      "size": 1108
+    },
+    "packages/ui/src/components/stage-label.tsx": {
+      "source_sha256": "33197effe6727d87f4dcbc9414cb491fdcdb36a76a890699ad6f3ec90eb077af",
+      "export_sha256": "374ea981973c6e44b4abac48cf739093802ad7e48591fe89f415901106554042",
+      "size": 914
+    },
+    "packages/ui/src/components/status-pill.tsx": {
+      "source_sha256": "6aa1308c653480415e59bf021ad9d09904337d4e4185afb4de7c7703b0c71bdb",
+      "export_sha256": "8b814cc285cd46e5ed4cb5051bd8ad68c7a916917dc903ea0ce07ce47d280894",
+      "size": 1156
+    },
+    "packages/ui/src/index.ts": {
+      "source_sha256": "e850d18df951f33496665a4d479dd536bbddebfd89a04825d8feafe0c901ab6a",
+      "export_sha256": "f3af591063d199dce3411e776524a9b0979a517b21d5d322302a50155a65fa8c",
+      "size": 774
+    },
+    "packages/ui/src/theme.css": {
+      "source_sha256": "e6dfb5a584d4746d8bfb607904d2d10f49f19e53448fa87f1f877f912abbd415",
+      "export_sha256": "55d4692885aa68c82e8fa8f7429a1b3dce15456663e8323b0d0af404b73a4fe3",
+      "size": 3881
+    },
+    "packages/ui/src/voice-popup.ts": {
+      "source_sha256": "d98883e91f137c6d8c8348a708d59d572579d0d7a77bef2b1507e8ab072bda4c",
+      "export_sha256": "d98883e91f137c6d8c8348a708d59d572579d0d7a77bef2b1507e8ab072bda4c",
+      "size": 1409
+    },
+    "packages/ui/tsconfig.json": {
+      "source_sha256": "89373675573b0edc850621ad2388b8f1943d1840ed09f89358dd51884784312b",
+      "export_sha256": "8f6e85eeaa8025fe7b2f01763e03f32540d3e2869ae857490d685098460f4e3a",
+      "size": 66
+    },
+    "scripts/prospect/import_mfp.ts": {
+      "source_sha256": "cee8306cb62442226bfe448da7d200cd47e809d7825532f033a1e08cb50d4d4f",
+      "export_sha256": "504002bf34185c6e5a0d7dfff3f30c8b6383496cbbb018b66379d132c373c402",
+      "size": 9877
+    },
+    "tests/prospect/filter_template.test.ts": {
+      "source_sha256": "0d0a6bf667d619fefe1bc4a1e2b9277da3bf03f04bc692e6682b305dbf84b601",
+      "export_sha256": "1da964326d2e6029b63282e34413a0b2c05c57d27f3e1051b078be8a1d1315e8",
+      "size": 8812
+    },
+    "tests/prospect/icp_score.test.ts": {
+      "source_sha256": "38b8f22bf583fb00f9567dffd872f9a165ca271b20d52a70a162148fe922f898",
+      "export_sha256": "ebef2c424a00dbee1394659b32d3ff9479e56eb3e0ba58bb66e070eb120a1656",
+      "size": 9700
+    },
+    "tests/prospect/role_groups.test.ts": {
+      "source_sha256": "3def6d04292138f734c1247d2e521d102d1a122716dfae9f3ff666511b61d885",
+      "export_sha256": "b38a18ae1c34d9b36107e7fdc508506eef318935739a33b2ff77166f3de708a7",
+      "size": 5565
+    }
+  }
+}

@@ -1,0 +1,117 @@
+/*
+ * agent-vali design tokens: agent-vali ui "Swiss-restrained operator panel" stance
+ * (docs/plan.md §9a). Brand ramp + semantic colours, ink-tinted shadows,
+ * Fira Sans + Fira Code, strict motion (140ms colour/border only).
+ *
+ * Consumers import this after `@import "tailwindcss";`. Components read the
+ * tokens through `var(--…)` only; raw Tailwind palettes are a lint error.
+ */
+
+@theme {
+  /* brand: burnt orange. White on 500 = 5.2:1, 700 on 50 = 7.8:1 (WCAG AA) */
+  --color-brand-50: #fff4ec;
+  --color-brand-100: #ffe8d6;
+  --color-brand-200: #fdd0ad;
+  --color-brand-300: #f9ae78;
+  --color-brand-400: #ef8444;
+  --color-brand-500: #c2410c; /* primary */
+  --color-brand-600: #a3360a; /* hover */
+  --color-brand-700: #8a2f0a; /* active, text on light */
+  --color-brand-800: #6e260b;
+  --color-brand-900: #561e09;
+
+  /* ink / neutral, warm-tinted to sit with the orange: 8 stops (no 600/800, intentional) */
+  --color-ink-50: #faf9f7;
+  --color-ink-100: #f4f2ef;
+  --color-ink-200: #e6e2dd;
+  --color-ink-300: #d1cbc4;
+  --color-ink-400: #968e86;
+  --color-ink-500: #625a52; /* muted: sentences that explain a fact, never the fact */
+  --color-ink-700: #423b34; /* muted-strong: muted copy on tinted grounds */
+  --color-ink-900: #1a1512; /* ink: figures, dates, statuses */
+
+  --color-surface: #ffffff; /* cards */
+  --color-canvas: #f4f2ef; /* body */
+
+  /* semantic: one hue each + a tint for pill / notice grounds.
+     warn is ochre and danger crimson so neither reads as the orange brand. */
+  --color-ok: #157147;
+  --color-ok-tint: #e5f3eb;
+  --color-warn: #80650a;
+  --color-warn-tint: #fbf3d6;
+  --color-danger: #b3152f;
+  --color-danger-tint: #fbe4e8;
+  --color-overlay: rgb(26 21 18 / 0.45);
+
+  /* night: the voice-first home page only (docs/voice-plan.md). On night-950:
+     text 17:1, muted 7.2:1, line 3.7:1 (UI boundary), accent 8.8:1 */
+  --color-night-950: #0b0806; /* ground */
+  --color-night-900: #17110d; /* input bar, sheet */
+  --color-night-800: #241b15; /* raised, hover */
+  --color-night-line: #7a6656; /* field and button borders */
+  --color-night-text: #f4ece4;
+  --color-night-muted: #a8998b;
+  --color-night-accent: #fb923c; /* orange that reads on dark: focus, live words */
+  --color-glow-orange: #ea580c; /* ring lines */
+  --color-glow-amber: #f59e0b; /* ring crossings */
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px; /* status only */
+
+  /* shadows: ink-tinted, never black */
+  --shadow-sm: 0 1px 2px -1px rgb(26 21 18 / 0.08);
+  --shadow-md: 0 4px 12px -2px rgb(26 21 18 / 0.1), 0 2px 4px -1px rgb(26 21 18 / 0.06);
+  --shadow-lg: 0 12px 32px -6px rgb(26 21 18 / 0.12);
+
+  --font-sans: var(--font-fira-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-fira-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 140ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+  }
+
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-brand-100);
+    color: var(--color-brand-900);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

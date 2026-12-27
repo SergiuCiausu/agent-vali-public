@@ -1,0 +1,98 @@
+{
+ "total": 4,
+ "items": [
+  {
+   "directAcquisitionId": 105224847,
+   "directAcquisitionName": "Fierastrau panglica complet automat ABS 560 L",
+   "sysDirectAcquisitionState": {
+    "id": 7,
+    "text": "Oferta acceptata",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "uniqueIdentificationCode": "DA24758968",
+   "cpvCode": "43812000-8 - Echipament de taiere cu ferastraul (Rev.2)",
+   "publicationDate": "2019-12-18T11:18:50+02:00",
+   "finalizationDate": "2019-12-18T11:28:17+02:00",
+   "caDecisionDeadline": "2019-12-23T17:00:00+02:00",
+   "supplierDecisionDeadline": "2019-12-20T17:00:00+02:00",
+   "supplier": "RO 16928654 ALLMETECH",
+   "contractingAuthority": "RO 1234506 AEROTEH S.A.",
+   "estimatedValueRon": 120134.26,
+   "estimatedValueOtherCurrency": 25149.0,
+   "closingValue": 120134.26,
+   "isOpenForCorrection": null,
+   "isOpenForContractCorrection": false
+  },
+  {
+   "directAcquisitionId": 105224771,
+   "directAcquisitionName": "Masina de indoit cu dorn DBM 32",
+   "sysDirectAcquisitionState": {
+    "id": 7,
+    "text": "Oferta acceptata",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "uniqueIdentificationCode": "DA24758900",
+   "cpvCode": "42633000-2 - Masini de indoit, de pliat, de indreptat sau de aplatizat (Rev.2)",
+   "publicationDate": "2019-12-18T11:16:51+02:00",
+   "finalizationDate": "2019-12-18T11:28:02+02:00",
+   "caDecisionDeadline": "2019-12-23T17:00:00+02:00",
+   "supplierDecisionDeadline": "2019-12-20T17:00:00+02:00",
+   "supplier": "RO 16928654 ALLMETECH",
+   "contractingAuthority": "RO 1234506 AEROTEH S.A.",
+   "estimatedValueRon": 89546.0,
+   "estimatedValueOtherCurrency": 18745.63,
+   "closingValue": 89546.0,
+   "isOpenForCorrection": null,
+   "isOpenForContractCorrection": false
+  },
+  {
+   "directAcquisitionId": 105224701,
+   "directAcquisitionName": "Centru de prelucrare CNC X.mill 400 (Si)",
+   "sysDirectAcquisitionState": {
+    "id": 7,
+    "text": "Oferta acceptata",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "uniqueIdentificationCode": "DA24758829",
+   "cpvCode": "42638000-7 - Centre de prelucrare a metalelor (Rev.2)",
+   "publicationDate": "2019-12-18T11:14:47+02:00",
+   "finalizationDate": "2019-12-18T11:28:27+02:00",
+   "caDecisionDeadline": "2019-12-23T17:00:00+02:00",
+   "supplierDecisionDeadline": "2019-12-20T17:00:00+02:00",
+   "supplier": "RO 16928654 ALLMETECH",
+   "contractingAuthority": "RO 1234506 AEROTEH S.A.",
+   "estimatedValueRon": 132195.93,
+   "estimatedValueOtherCurrency": 27674.0,
+   "closingValue": 132195.93,
+   "isOpenForCorrection": null,
+   "isOpenForContractCorrection": false
+  },
+  {
+   "directAcquisitionId": 105224325,
+   "directAcquisitionName": "Masina CNC de electroeroziune cu fir NeoSpark B 300",
+   "sysDirectAcquisitionState": {
+    "id": 7,
+    "text": "Oferta acceptata",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "uniqueIdentificationCode": "DA24758759",
+   "cpvCode": "42632000-5 - Masini cu comanda digitala pentru prelucrarea metalelor (Rev.2)",
+   "publicationDate": "2019-12-18T11:12:36+02:00",
+   "finalizationDate": "2019-12-18T11:28:36+02:00",
+   "caDecisionDeadline": "2019-12-23T17:00:00+02:00",
+   "supplierDecisionDeadline": "2019-12-20T17:00:00+02:00",
+   "supplier": "RO 16928654 ALLMETECH",
+   "contractingAuthority": "RO 1234506 AEROTEH S.A.",
+   "estimatedValueRon": 134608.26,
+   "estimatedValueOtherCurrency": 28179.0,
+   "closingValue": 134608.26,
+   "isOpenForCorrection": null,
+   "isOpenForContractCorrection": false
+  }
+ ],
+ "searchTooLong": false
+}

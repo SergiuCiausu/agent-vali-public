@@ -1,0 +1,75 @@
+{
+ "total": 773,
+ "items": [
+  {
+   "directAcquisitionId": 119184633,
+   "directAcquisitionName": "Serv.de operare, procesare plati si apl.mobila- st.incarcare veh.electrice",
+   "sysDirectAcquisitionState": {
+    "id": 7,
+    "text": "Oferta acceptata",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "uniqueIdentificationCode": "DA37621449",
+   "cpvCode": "50800000-3 - Diverse servicii de intretinere si de reparare (Rev.2)",
+   "publicationDate": "2025-03-07T12:30:52+02:00",
+   "finalizationDate": "2025-03-07T14:23:47+02:00",
+   "caDecisionDeadline": "2025-03-12T17:00:00+02:00",
+   "supplierDecisionDeadline": "2025-03-12T17:00:00+02:00",
+   "supplier": "RO 414118 ELECTROMAGNETICA",
+   "contractingAuthority": "6098316 Comuna Ponoarele Jud Mehedinti",
+   "estimatedValueRon": 3000.0,
+   "estimatedValueOtherCurrency": 603.23,
+   "closingValue": 3000.0,
+   "isOpenForCorrection": null,
+   "isOpenForContractCorrection": false
+  },
+  {
+   "directAcquisitionId": 118917555,
+   "directAcquisitionName": "Implementare platforma de operare (ElMotion) statii de incarcare masini electrice",
+   "sysDirectAcquisitionState": {
+    "id": 7,
+    "text": "Oferta acceptata",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "uniqueIdentificationCode": "DA37372173",
+   "cpvCode": "50532400-7 - Servicii de reparare si de intretinere a echipamentului de distributie electrica (Rev.2)",
+   "publicationDate": "2025-01-28T12:06:44+02:00",
+   "finalizationDate": "2025-01-29T09:49:23+02:00",
+   "caDecisionDeadline": "2025-02-03T17:00:00+02:00",
+   "supplierDecisionDeadline": "2025-01-31T17:00:00+02:00",
+   "supplier": "RO 414118 ELECTROMAGNETICA",
+   "contractingAuthority": "RO 18812396 Serviciul Public de Exploatare a Patrimoniului Municipiului Pitesti",
+   "estimatedValueRon": 14400.0,
+   "estimatedValueOtherCurrency": 2895.52,
+   "closingValue": 14400.0,
+   "isOpenForCorrection": null,
+   "isOpenForContractCorrection": false
+  },
+  {
+   "directAcquisitionId": 118884728,
+   "directAcquisitionName": "Carduri pentru statiile de incarcare masini electrice",
+   "sysDirectAcquisitionState": {
+    "id": 7,
+    "text": "Oferta acceptata",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "uniqueIdentificationCode": "DA37341522",
+   "cpvCode": "30163100-0 - Carduri pentru cumparat combustibil (Rev.2)",
+   "publicationDate": "2025-01-22T10:10:47+02:00",
+   "finalizationDate": "2025-01-27T10:40:32+02:00",
+   "caDecisionDeadline": "2025-01-28T17:00:00+02:00",
+   "supplierDecisionDeadline": "2025-01-27T17:00:00+02:00",
+   "supplier": "RO 414118 ELECTROMAGNETICA",
+   "contractingAuthority": "3814810 Municipiul Galati",
+   "estimatedValueRon": 850.0,
+   "estimatedValueOtherCurrency": 170.92,
+   "closingValue": 850.0,
+   "isOpenForCorrection": null,
+   "isOpenForContractCorrection": false
+  }
+ ],
+ "searchTooLong": false
+}

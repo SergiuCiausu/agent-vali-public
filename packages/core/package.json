@@ -1,0 +1,10 @@
+{
+  "name": "@agent-vali/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Only the part of the shared core that the lead discovery code uses: guarding untrusted text before it reaches a model.",
+  "exports": { "./untrusted": "./src/untrusted.ts" },
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "devDependencies": { "typescript": "^5.9.3" }
+}

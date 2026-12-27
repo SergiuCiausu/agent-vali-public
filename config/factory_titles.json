@@ -1,0 +1,220 @@
+{
+  "plant_leadership": {
+    "en": [
+      "plant manager",
+      "plant director",
+      "factory manager",
+      "factory director",
+      "site manager"
+    ],
+    "ro": [
+      "director fabrică",
+      "director uzină",
+      "manager fabrică",
+      "manager uzină",
+      "șef fabrică",
+      "director general adjunct",
+      "director de sit"
+    ]
+  },
+  "operations": {
+    "en": [
+      "operations manager",
+      "operations director",
+      "head of operations",
+      "COO",
+      "chief operating officer"
+    ],
+    "ro": [
+      "director operațional",
+      "director operațiuni",
+      "manager operațiuni",
+      "șef operațiuni",
+      "director executiv"
+    ]
+  },
+  "production": {
+    "en": [
+      "production manager",
+      "production director",
+      "production supervisor",
+      "shift manager",
+      "shift supervisor",
+      "line manager"
+    ],
+    "ro": [
+      "director producție",
+      "manager producție",
+      "șef producție",
+      "coordonator producție",
+      "supervizor producție",
+      "șef de schimb",
+      "responsabil schimb",
+      "șef de linie",
+      "maistru",
+      "maistru principal"
+    ]
+  },
+  "quality": {
+    "en": [
+      "quality manager",
+      "QA manager",
+      "QC manager",
+      "QHSE manager",
+      "head of quality",
+      "quality director"
+    ],
+    "ro": [
+      "manager calitate",
+      "director calitate",
+      "responsabil calitate",
+      "șef calitate",
+      "șef CTC",
+      "responsabil asigurarea calității",
+      "responsabil controlul calității",
+      "manager QHSE",
+      "responsabil SSM"
+    ]
+  },
+  "maintenance": {
+    "en": [
+      "maintenance manager",
+      "head of maintenance",
+      "maintenance director",
+      "facilities manager",
+      "technical director"
+    ],
+    "ro": [
+      "șef mentenanță",
+      "manager mentenanță",
+      "director tehnic",
+      "responsabil mentenanță",
+      "director mentenanță",
+      "șef serviciu întreținere",
+      "responsabil întreținere",
+      "șef serviciu tehnic",
+      "mecanic șef",
+      "energetician",
+      "șef atelier mecanic",
+      "RSVTI"
+    ]
+  },
+  "maintenance_technician": {
+    "en": [
+      "maintenance technician",
+      "maintenance engineer"
+    ],
+    "ro": [
+      "tehnician mentenanță",
+      "electrician întreținere",
+      "mecanic întreținere",
+      "inginer mentenanță",
+      "electromecanic",
+      "lăcătuș mecanic",
+      "frigotehnist"
+    ]
+  },
+  "engineering": {
+    "en": [
+      "manufacturing engineer",
+      "process engineer",
+      "industrial engineer",
+      "chief engineer",
+      "head of engineering"
+    ],
+    "ro": [
+      "inginer șef",
+      "inginer de producție",
+      "inginer de proces",
+      "inginer tehnolog",
+      "șef tehnolog",
+      "inginer industrial",
+      "inginer șef producție"
+    ]
+  },
+  "supply_chain": {
+    "en": [
+      "supply chain manager",
+      "logistics manager",
+      "warehouse manager",
+      "head of supply chain"
+    ],
+    "ro": [
+      "manager logistică",
+      "director logistică",
+      "responsabil logistică",
+      "manager lanț de aprovizionare",
+      "șef depozit",
+      "manager depozit",
+      "gestionar depozit",
+      "coordonator transport",
+      "dispecer"
+    ]
+  },
+  "procurement": {
+    "en": [
+      "purchasing manager",
+      "procurement manager",
+      "head of procurement"
+    ],
+    "ro": [
+      "manager achiziții",
+      "director achiziții",
+      "responsabil achiziții",
+      "șef aprovizionare",
+      "șef birou achiziții"
+    ]
+  },
+  "ownership_decision_makers": {
+    "en": [
+      "CEO",
+      "managing director",
+      "general manager",
+      "owner",
+      "founder"
+    ],
+    "ro": [
+      "administrator",
+      "director general",
+      "asociat unic",
+      "patron",
+      "administrator unic",
+      "asociat",
+      "proprietar"
+    ]
+  },
+  "general": {
+    "en": [
+      "office manager",
+      "executive assistant",
+      "receptionist",
+      "secretary"
+    ],
+    "ro": [
+      "secretară",
+      "secretar",
+      "asistent manager",
+      "asistentă manager",
+      "recepționeră",
+      "office manager"
+    ]
+  },
+  "commercial_finance_hr": {
+    "en": [
+      "sales director",
+      "commercial director",
+      "CFO",
+      "finance director",
+      "HR manager",
+      "HR director"
+    ],
+    "ro": [
+      "director comercial",
+      "director vânzări",
+      "director economic",
+      "director financiar",
+      "director resurse umane",
+      "manager resurse umane"
+    ]
+  }
+}

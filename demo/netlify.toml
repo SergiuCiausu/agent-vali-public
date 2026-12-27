@@ -1,0 +1,13 @@
+# Netlify: set the site's base directory to "demo". pnpm installs the whole workspace from here.
+[build]
+  command = "pnpm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Hash routes need no rewrites; this keeps deep links and refreshes on index.html anyway.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

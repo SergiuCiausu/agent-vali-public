@@ -1,0 +1,25 @@
+{
+ "total": 3,
+ "items": [
+  {
+   "id": 2215,
+   "text": "414118 ELECTROMAGNETICA",
+   "localeKey": null,
+   "apiActionResult": null
+  },
+  {
+   "id": 53240,
+   "text": "400570 ELECTROMAGNETICA GOLDSTAR S.R.L.",
+   "localeKey": null,
+   "apiActionResult": null
+  },
+  {
+   "id": 6307,
+   "text": "14228913 Electromagnetica Service",
+   "localeKey": null,
+   "apiActionResult": null
+  }
+ ],
+ "searchTooLong": false,
+ "showAssociationButton": null
+}

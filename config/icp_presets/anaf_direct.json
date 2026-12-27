@@ -1,0 +1,19 @@
+{
+  "preset_name": "anaf_direct",
+  "display_name": "Direct ANAF",
+  "caen_groups": [
+    "food_production", "beverages", "textiles", "apparel", "leather",
+    "wood", "paper", "printing", "chemicals", "pharmaceuticals",
+    "plastics_rubber", "non_metallic_minerals", "basic_metals",
+    "metal_fabrication", "electronics", "electrical_equipment",
+    "machinery", "automotive", "other_transport", "furniture",
+    "other_manufacturing", "repair"
+  ],
+  "counties": null,
+  "employees_min": null,
+  "employees_max": null,
+  "revenue_min_eur": null,
+  "exclude_dissolved": true,
+  "exclude_vat_cancelled": false,
+  "max_results": 10000
+}

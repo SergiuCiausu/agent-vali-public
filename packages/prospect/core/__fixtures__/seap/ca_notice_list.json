@@ -1,0 +1,174 @@
+{
+ "total": 14,
+ "items": [
+  {
+   "caNoticeId": 100183710,
+   "noticeId": 100445440,
+   "procedureId": 100133885,
+   "noticeNo": "CAN1048497",
+   "sysNoticeTypeId": 3,
+   "sysNoticeState": {
+    "id": 2,
+    "text": "Publicat",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "sysProcedureState": {
+    "id": 5,
+    "text": "Atribuita",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "contractingAuthorityNameAndFN": "RO 1234506 - AEROTEH S.A.",
+   "contractTitle": "Maşină de format table şi profile, acţionată electric",
+   "sysAcquisitionContractType": {
+    "id": 1,
+    "text": "Furnizare",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "sysProcedureType": {
+    "id": 1,
+    "text": "Licitatie deschisa",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "sysContractAssigmentType": {
+    "id": 1,
+    "text": "Contract de achizitii publice",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "cpvCodeAndName": "42632000-5 - Masini cu comanda digitala pentru prelucrarea metalelor (Rev.2)",
+   "ronContractValue": 1195937.0,
+   "isOnline": true,
+   "noticeStateDate": "2021-01-08T01:36:49+02:00",
+   "minTenderReceiptDeadline": null,
+   "maxTenderReceiptDeadline": null,
+   "errataNo": 0,
+   "versionNo": null,
+   "sysNoticeVersionId": 2,
+   "tenderReceiptDeadlineExport": null,
+   "estimatedValueExport": "1195937 RON",
+   "highestOfferValue": null,
+   "lowestOfferValue": null,
+   "hasSubsequentContracts": false,
+   "isUtility": false,
+   "isPPP": false,
+   "currencyCode": "RON"
+  },
+  {
+   "caNoticeId": 100183735,
+   "noticeId": 100445472,
+   "procedureId": 100133884,
+   "noticeNo": "CAN1048507",
+   "sysNoticeTypeId": 3,
+   "sysNoticeState": {
+    "id": 2,
+    "text": "Publicat",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "sysProcedureState": {
+    "id": 3,
+    "text": "Anulata",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "contractingAuthorityNameAndFN": "RO 1234506 - AEROTEH S.A.",
+   "contractTitle": "Centru de reparaţii componente din materiale compozite de aeronave",
+   "sysAcquisitionContractType": {
+    "id": 1,
+    "text": "Furnizare",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "sysProcedureType": {
+    "id": 1,
+    "text": "Licitatie deschisa",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "sysContractAssigmentType": {
+    "id": 1,
+    "text": "Contract de achizitii publice",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "cpvCodeAndName": "42612000-9 - Centre de prelucrare (Rev.2)",
+   "ronContractValue": 0.0,
+   "isOnline": true,
+   "noticeStateDate": "2021-01-08T01:36:39+02:00",
+   "minTenderReceiptDeadline": null,
+   "maxTenderReceiptDeadline": null,
+   "errataNo": 0,
+   "versionNo": null,
+   "sysNoticeVersionId": 2,
+   "tenderReceiptDeadlineExport": null,
+   "estimatedValueExport": "0 RON",
+   "highestOfferValue": null,
+   "lowestOfferValue": null,
+   "hasSubsequentContracts": false,
+   "isUtility": false,
+   "isPPP": false,
+   "currencyCode": "RON"
+  },
+  {
+   "caNoticeId": 100183737,
+   "noticeId": 100445474,
+   "procedureId": 100100886,
+   "noticeNo": "CAN1048508",
+   "sysNoticeTypeId": 3,
+   "sysNoticeState": {
+    "id": 2,
+    "text": "Publicat",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "sysProcedureState": {
+    "id": 3,
+    "text": "Anulata",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "contractingAuthorityNameAndFN": "RO 1234506 - AEROTEH S.A.",
+   "contractTitle": "Dotări pentru dezvoltare de capabilități de reparații capitale componente pentru aeronave militare C-130 B/H Hercules (reparații capitale componente tren de aterizare, respectiv: amortizori MLG, reper 370442-1, 388064-1, 388064-3, amortizori de torsiune reper 370438-1, 370442-1, 388058-9, 388064-3, amortizor NLG reper 7926487-10, verin acționare NLG reper 3400770-1, 3400770-7, 3400770-9, valvă orientare reper 373531)",
+   "sysAcquisitionContractType": {
+    "id": 1,
+    "text": "Furnizare",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "sysProcedureType": {
+    "id": 1,
+    "text": "Licitatie deschisa",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "sysContractAssigmentType": {
+    "id": 1,
+    "text": "Contract de achizitii publice",
+    "localeKey": null,
+    "apiActionResult": null
+   },
+   "cpvCodeAndName": "34963000-5 - Sistem de aterizare cu instrumente (ILS) (Rev.2)",
+   "ronContractValue": 0.0,
+   "isOnline": true,
+   "noticeStateDate": "2021-01-08T01:36:29+02:00",
+   "minTenderReceiptDeadline": null,
+   "maxTenderReceiptDeadline": null,
+   "errataNo": 0,
+   "versionNo": null,
+   "sysNoticeVersionId": 2,
+   "tenderReceiptDeadlineExport": null,
+   "estimatedValueExport": "0 RON",
+   "highestOfferValue": null,
+   "lowestOfferValue": null,
+   "hasSubsequentContracts": false,
+   "isUtility": false,
+   "isPPP": false,
+   "currencyCode": "RON"
+  }
+ ],
+ "searchTooLong": false
+}

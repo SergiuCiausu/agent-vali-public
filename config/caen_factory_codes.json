@@ -1,0 +1,26 @@
+{
+  "_meta": "CAEN section C (manufacturing) grouped by subdivision. Keys are internal group names used by presets. Values are the 2-digit CAEN prefixes to match (CAEN 1071 matches prefix \"10\"). Add 4-digit codes to be more precise.",
+
+  "food_production":        { "prefixes": ["10"], "name_en": "Food production", "name_ro": "Industria alimentară" },
+  "beverages":              { "prefixes": ["11"], "name_en": "Beverages",       "name_ro": "Băuturi" },
+  "textiles":               { "prefixes": ["13"], "name_en": "Textiles",        "name_ro": "Textile" },
+  "apparel":                { "prefixes": ["14"], "name_en": "Apparel",         "name_ro": "Confecții" },
+  "leather":                { "prefixes": ["15"], "name_en": "Leather",         "name_ro": "Piele" },
+  "wood":                   { "prefixes": ["16"], "name_en": "Wood",            "name_ro": "Lemn" },
+  "paper":                  { "prefixes": ["17"], "name_en": "Paper",           "name_ro": "Hârtie" },
+  "printing":               { "prefixes": ["18"], "name_en": "Printing",        "name_ro": "Tipărituri" },
+  "chemicals":              { "prefixes": ["20"], "name_en": "Chemicals",       "name_ro": "Chimie" },
+  "pharmaceuticals":        { "prefixes": ["21"], "name_en": "Pharmaceuticals", "name_ro": "Farma" },
+  "plastics_rubber":        { "prefixes": ["22"], "name_en": "Plastics & Rubber","name_ro": "Mase plastice & cauciuc" },
+  "non_metallic_minerals":  { "prefixes": ["23"], "name_en": "Non-metallic minerals (glass, ceramic, concrete)", "name_ro": "Minerale nemetalice" },
+  "basic_metals":           { "prefixes": ["24"], "name_en": "Basic metals",    "name_ro": "Metalurgie" },
+  "metal_fabrication":      { "prefixes": ["25"], "name_en": "Fabricated metal","name_ro": "Fabricare metal" },
+  "electronics":            { "prefixes": ["26"], "name_en": "Electronics",     "name_ro": "Electronice" },
+  "electrical_equipment":   { "prefixes": ["27"], "name_en": "Electrical equipment", "name_ro": "Echipamente electrice" },
+  "machinery":              { "prefixes": ["28"], "name_en": "Machinery",       "name_ro": "Mașini & utilaje" },
+  "automotive":             { "prefixes": ["29"], "name_en": "Motor vehicles",  "name_ro": "Auto" },
+  "other_transport":        { "prefixes": ["30"], "name_en": "Other transport equipment", "name_ro": "Alte vehicule" },
+  "furniture":              { "prefixes": ["31"], "name_en": "Furniture",       "name_ro": "Mobilă" },
+  "other_manufacturing":    { "prefixes": ["32"], "name_en": "Other manufacturing", "name_ro": "Alte produse" },
+  "repair":                 { "prefixes": ["33"], "name_en": "Repair of machinery", "name_ro": "Reparații mașini" }
+}
