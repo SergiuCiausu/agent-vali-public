@@ -16,7 +16,7 @@ You talk to it in a chat, by voice or from a Chrome extension, and every change 
 ![Tests](https://img.shields.io/badge/tests-861_passing-157147)
 ![License](https://img.shields.io/badge/license-all_rights_reserved-625a52)
 
-<a href="https://demo-agent-vali.netlify.app"><img src="docs/screenshots/today.jpg" alt="The Today page of the demo: new opportunities, what to send and what to check" width="900"></a>
+<a href="https://demo-agent-vali.netlify.app"><img src="docs/screenshots/voice.png" alt="Voice home of the demo: a glowing ring, today's figures and suggested commands" width="900"></a>
 
 <sub>The demo runs the real rules on made-up data, in English and Romanian, with no login.</sub>
 
@@ -27,31 +27,31 @@ You talk to it in a chat, by voice or from a Chrome extension, and every change 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://demo-agent-vali.netlify.app/#/leads"><img src="docs/screenshots/leads.jpg" alt="Leads list with filters, ICP tiers and financials"></a>
+      <a href="https://demo-agent-vali.netlify.app/#/leads"><img src="docs/screenshots/leads.png" alt="Leads list with filters, ICP tiers and financials"></a>
       <h3>Finds customers in open data</h3>
       Imports the Ministry of Finance's yearly balance sheets, keeps manufacturers with 10+ employees, checks each one at ANAF (the tax authority) and scores it hot, warm or cold. Every point of the score has a reason the UI shows. Then it looks for the people: company site, job ads, public tenders and email patterns, and only at the end a paid register.
     </td>
     <td width="50%" valign="top">
-      <a href="https://demo-agent-vali.netlify.app/#/deals"><img src="docs/screenshots/opportunities.jpg" alt="Opportunities board, one column per stage"></a>
+      <a href="https://demo-agent-vali.netlify.app/#/deals"><img src="docs/screenshots/opportunities.png" alt="Opportunities board, one column per stage"></a>
       <h3>Quotes, offer, orders</h3>
       Supplier prices arrive by email, phone or from a website, in lei, euro or dollars, per piece, pack or roll. They're put on one footing and ranked four ways (recommended, cheapest, fastest, single supplier). The offer gets margins, transport and VAT; orders get working-day deadlines that know Romanian public holidays.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://demo-agent-vali.netlify.app/#/voce"><img src="docs/screenshots/voice.jpg" alt="Voice home: a glowing ring, today's figures and suggested commands"></a>
+      <a href="https://demo-agent-vali.netlify.app/#/"><img src="docs/screenshots/today.png" alt="The Today page: new opportunities, what to send and what to check"></a>
       <h3>Talks Romanian</h3>
       Fixes the client and brand names the browser's speech recognition gets wrong, decides when you've finished talking, and reads answers back in a way that sounds right. Risky actions wait for a spoken "da, Vali".
     </td>
     <td width="50%" valign="top">
-      <a href="https://demo-agent-vali.netlify.app/#/assistant"><img src="docs/screenshots/assistant.jpg" alt="The chat answering 'What do I have to do today?' with a card"></a>
+      <a href="https://demo-agent-vali.netlify.app/#/assistant"><img src="docs/screenshots/assistant.png" alt="The chat answering 'What do I have to do today?' with a card"></a>
       <h3>Answers with cards</h3>
       The chat answers with cards you can act on (today's tasks, a deal board, quote comparisons) and asks before it writes anything. The same chat runs in a Chrome extension on any site.
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <a href="https://demo-agent-vali.netlify.app/#/monitor-ai"><img src="docs/screenshots/ai-monitor.jpg" alt="AI monitor: answer time, context size, tools and flagged turns"></a>
+      <a href="https://demo-agent-vali.netlify.app/#/monitor-ai"><img src="docs/screenshots/ai-monitor.png" alt="AI monitor: answer time, context size, tools and flagged turns"></a>
       <h3>Keeps the assistant honest</h3>
       Secrets are stripped before text reaches the model, text from outside is fenced as untrusted, and an AI monitor shows each turn's timing, context, difficulty and tools, and flags any change that came after suspect text.
     </td>
