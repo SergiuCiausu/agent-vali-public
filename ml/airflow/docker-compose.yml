@@ -1,0 +1,34 @@
+# Airflow on your PC: `docker compose up` in ml/airflow, then http://localhost:8080
+# (user "admin"; the password is printed in the log and saved in standalone_admin_password.txt).
+#
+# ml/ is mounted read-only as /opt/ml (the code), ml/data as /data (downloads, bronze,
+# gold), so the container reuses what you already downloaded. Reports from Airflow runs
+# go to data/reports, not to the committed ml/reports.
+services:
+  airflow:
+    build:
+      context: ..
+      dockerfile: airflow/Dockerfile
+    image: ro-company-risk-airflow:local
+    command: standalone
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/ml/airflow/dags
+      RISK_DATA: /data
+      RISK_REPORTS: /data/reports
+      # AWS: leave RISK_BUCKET empty to run only the local half of the DAG.
+      RISK_BUCKET: ${RISK_BUCKET:-}
+      RISK_SAGEMAKER_ROLE: ${RISK_SAGEMAKER_ROLE:-}
+      RISK_TRAINING_IMAGE: ${RISK_TRAINING_IMAGE:-}
+      AWS_REGION: ${AWS_REGION:-eu-central-1}
+      AWS_PROFILE: ${AWS_PROFILE:-}
+    volumes:
+      - ..:/opt/ml:ro
+      - ../data:/data
+      # Your AWS CLI login (SSO cache), read-only; nothing is copied into the image.
+      - ${USERPROFILE:-~}/.aws:/home/airflow/.aws:ro
+      - airflow-home:/opt/airflow
+    mem_limit: 8g
+volumes:
+  airflow-home:

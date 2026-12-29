@@ -113,6 +113,11 @@ Supplier replies and web pages go into the model's context, and any of them coul
 The ICP score takes optional inputs, so a lead with half its data still gets a score, and every point comes with the rule that gave it. Weights and reject rules live in config, not code.
 → [`packages/prospect/core/icp_score.ts`](packages/prospect/core/icp_score.ts) · [`config/qualification.json`](config/qualification.json)
 
+## The ML project: which companies stop filing?
+
+Agent Vali's lead discovery reads the same public balance sheets, so the ML side lives here too, on open data only. [`ml/`](ml) predicts which Romanian companies will stop filing for two years (closed, struck off or dormant) from 8.1M filings, 2016–2025. On the 2023 test year, LightGBM reaches PR-AUC 0.160 against 0.122 for a tuned logistic regression and 0.044 for random. In the riskiest 1%, one company in three stops filing. The label was checked against ANAF's register, and the split is by time. The pipeline runs on AWS (S3, Athena, a SageMaker training job, Model Registry) and is orchestrated by Airflow.
+→ [`ml/README.md`](ml/README.md) · [`ml/PLAN.md`](ml/PLAN.md)
+
 ## What's in this repository
 
 | Folder | What it holds | Tests |
@@ -126,6 +131,7 @@ The ICP score takes optional inputs, so a lead with half its data still gets a s
 | [`packages/ui`](packages/ui) | Design tokens and shared components | |
 | [`convex`](convex) | Server excerpts: lead discovery, AI monitor, read-only mode, quote comparison, supplier web scout | |
 | [`demo`](demo) | The demo app (Vite + React) | |
+| [`ml`](ml) | Python: the company-closure model on public data, and its AWS + Airflow pipeline | 11 |
 
 <details>
 <summary><b>What's kept private</b></summary>
@@ -150,6 +156,8 @@ pnpm test             # rules, scout and the config checks
 pnpm demo             # the demo app on http://localhost:5173
 pnpm build:extension  # the Chrome extension (needs the web app to talk to)
 ```
+
+The ML project runs in Python on its own: see [`ml/README.md`](ml/README.md#running-it).
 
 > [!NOTE]
 > The files in `convex/` are an excerpt: they import the private schema, access checks and generated Convex API, so they're here to read, not to run. The chat UI and the extension build, but they need the private web app behind them to answer.

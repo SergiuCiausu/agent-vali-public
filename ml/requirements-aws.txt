@@ -1,0 +1,3 @@
+# Only for `python -m risk.aws` and the Airflow DAG
+boto3>=1.35
+sagemaker>=2.230   # optional: looks up the training image; or set RISK_TRAINING_IMAGE

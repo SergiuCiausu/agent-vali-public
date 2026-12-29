@@ -1,0 +1,485 @@
+{
+  "years": {
+    "train": [
+      2018,
+      2019,
+      2020,
+      2021
+    ],
+    "validation": 2022,
+    "test": 2023
+  },
+  "rows": {
+    "train": 2320169,
+    "validation": 688006,
+    "test": 710052
+  },
+  "params": {
+    "logistic": {
+      "strength": 1.0,
+      "class_weight": null
+    },
+    "lightgbm": {
+      "num_leaves": 63,
+      "min_child_samples": 100,
+      "trees": 686
+    }
+  },
+  "tuning": {
+    "logistic": [
+      {
+        "strength": 0.1,
+        "class_weight": null,
+        "val_pr_auc": 0.11831175339235751
+      },
+      {
+        "strength": 0.1,
+        "class_weight": "balanced",
+        "val_pr_auc": 0.11542165664951794
+      },
+      {
+        "strength": 1.0,
+        "class_weight": null,
+        "val_pr_auc": 0.11840753698332325
+      },
+      {
+        "strength": 1.0,
+        "class_weight": "balanced",
+        "val_pr_auc": 0.11543436670934554
+      },
+      {
+        "strength": 10.0,
+        "class_weight": null,
+        "val_pr_auc": 0.11805591688255691
+      },
+      {
+        "strength": 10.0,
+        "class_weight": "balanced",
+        "val_pr_auc": 0.11538199491322029
+      },
+      {
+        "strength": 100.0,
+        "class_weight": null,
+        "val_pr_auc": 0.11763166863984718
+      },
+      {
+        "strength": 100.0,
+        "class_weight": "balanced",
+        "val_pr_auc": 0.11532057764142535
+      }
+    ],
+    "lightgbm": [
+      {
+        "num_leaves": 15,
+        "min_child_samples": 100,
+        "trees": 1211,
+        "val_pr_auc": 0.15272421170528414
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 1000,
+        "trees": 1992,
+        "val_pr_auc": 0.15386474701377134
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 100,
+        "trees": 686,
+        "val_pr_auc": 0.1549280412721984
+      },
+      {
+        "num_leaves": 63,
+        "min_child_samples": 1000,
+        "trees": 824,
+        "val_pr_auc": 0.154715960784066
+      }
+    ]
+  },
+  "validation": {
+    "lightgbm": {
+      "companies": 688006,
+      "positives": 31820,
+      "rate": 0.04624959666049424,
+      "pr_auc": 0.1549280412721984,
+      "roc_auc": 0.7703398084277904,
+      "recall_top5pct": 0.20763670647391577,
+      "recall_top10pct": 0.33928346951602767,
+      "precision_top1pct": 0.30959302325581395,
+      "f1_top_k": 0.19754871150219988,
+      "brier": 0.041703044139257135
+    },
+    "logistic": {
+      "companies": 688006,
+      "positives": 31820,
+      "rate": 0.04624959666049424,
+      "pr_auc": 0.11924955536610318,
+      "roc_auc": 0.7362999374623516,
+      "recall_top5pct": 0.1677561282212445,
+      "recall_top10pct": 0.2875235700817096,
+      "precision_top1pct": 0.21715116279069768,
+      "f1_top_k": 0.1583909490886235,
+      "brier": 0.0425716674125469
+    },
+    "rule": {
+      "companies": 688006,
+      "positives": 31820,
+      "rate": 0.04624959666049424,
+      "pr_auc": 0.08407014896597595,
+      "roc_auc": 0.6768976398913261,
+      "recall_top5pct": 0.12033312382149591,
+      "recall_top10pct": 0.21297925832809553,
+      "precision_top1pct": 0.13459302325581396,
+      "f1_top_k": 0.11231929604022628
+    },
+    "random": {
+      "companies": 688006,
+      "positives": 31820,
+      "rate": 0.04624959666049424,
+      "pr_auc": 0.04623745164569522,
+      "roc_auc": 0.49950042084904017,
+      "recall_top5pct": 0.049057196731615335,
+      "recall_top10pct": 0.09990571967316153,
+      "precision_top1pct": 0.04447674418604651,
+      "f1_top_k": 0.0458830923947203
+    }
+  },
+  "test": {
+    "lightgbm": {
+      "companies": 710052,
+      "positives": 30860,
+      "rate": 0.043461605628883515,
+      "pr_auc": 0.15984826468004132,
+      "roc_auc": 0.7763887759216649,
+      "recall_top5pct": 0.22644199611147117,
+      "recall_top10pct": 0.3612119248217758,
+      "precision_top1pct": 0.3238980425292212,
+      "f1_top_k": 0.20479585223590407,
+      "brier": 0.03910835304410551,
+      "f1_val_threshold": {
+        "threshold": 0.11430376322869318,
+        "precision": 0.16265098039215686,
+        "recall": 0.33600129617628,
+        "f1": 0.21919458830990382,
+        "flagged_share": 0.08978215679978367
+      }
+    },
+    "logistic": {
+      "companies": 710052,
+      "positives": 30860,
+      "rate": 0.043461605628883515,
+      "pr_auc": 0.12220595400876347,
+      "roc_auc": 0.7441082467471527,
+      "recall_top5pct": 0.18499675955930006,
+      "recall_top10pct": 0.30664290343486716,
+      "precision_top1pct": 0.2332065906210393,
+      "f1_top_k": 0.16827608554763449,
+      "brier": 0.039998429611677384,
+      "f1_val_threshold": {
+        "threshold": 0.08490666398170452,
+        "precision": 0.12141771759855209,
+        "recall": 0.40651328580686974,
+        "f1": 0.1869862350109181,
+        "flagged_share": 0.14551187800330118
+      }
+    },
+    "rule": {
+      "companies": 710052,
+      "positives": 30860,
+      "rate": 0.043461605628883515,
+      "pr_auc": 0.08209717001046324,
+      "roc_auc": 0.6809592707197726,
+      "recall_top5pct": 0.12125729099157485,
+      "recall_top10pct": 0.2305249513933895,
+      "precision_top1pct": 0.13293902267286298,
+      "f1_top_k": 0.10897602073882048,
+      "f1_val_threshold": {
+        "threshold": 2.9945165132991356,
+        "precision": 0.07873983801684746,
+        "recall": 0.5031108230719378,
+        "f1": 0.13616849601606726,
+        "flagged_share": 0.2776993797637356
+      }
+    },
+    "random": {
+      "companies": 710052,
+      "positives": 30860,
+      "rate": 0.043461605628883515,
+      "pr_auc": 0.043555229779879065,
+      "roc_auc": 0.5009197701840936,
+      "recall_top5pct": 0.050583279325988335,
+      "recall_top10pct": 0.09974076474400519,
+      "precision_top1pct": 0.04351499788762146,
+      "f1_top_k": 0.04423201555411536,
+      "f1_val_threshold": {
+        "threshold": 0.00792608016888896,
+        "precision": 0.043445922544527525,
+        "recall": 0.9918340894361634,
+        "f1": 0.08324539550265989,
+        "flagged_share": 0.9921921211404235
+      }
+    }
+  },
+  "bootstrap_test": {
+    "lightgbm_pr_auc_90ci": [
+      0.15694622501366617,
+      0.16366576776399627
+    ],
+    "logistic_pr_auc_90ci": [
+      0.12018206992904161,
+      0.12501957088723267
+    ],
+    "rule_pr_auc_90ci": [
+      0.08076713029001711,
+      0.08364073183654709
+    ],
+    "lightgbm_minus_logistic_pr_auc_90ci": [
+      0.03539989115851596,
+      0.039700748259743665
+    ]
+  },
+  "by_size": {
+    "lightgbm": [
+      {
+        "size": "no staff",
+        "companies": 164473,
+        "rate": 0.06320794294504266,
+        "pr_auc": 0.16863260452808648,
+        "lift": 2.6679021127883766
+      },
+      {
+        "size": "1-9 staff",
+        "companies": 483890,
+        "rate": 0.04043480956415714,
+        "pr_auc": 0.15682271026139805,
+        "lift": 3.878408528487576
+      },
+      {
+        "size": "10-49 staff",
+        "companies": 52684,
+        "rate": 0.015374686811935313,
+        "pr_auc": 0.12773421182223776,
+        "lift": 8.308085451410832
+      },
+      {
+        "size": "50+ staff",
+        "companies": 9005,
+        "rate": 0.009772348695169351,
+        "pr_auc": 0.13168806183548923,
+        "lift": 13.475579509415686
+      }
+    ],
+    "logistic": [
+      {
+        "size": "no staff",
+        "companies": 164473,
+        "rate": 0.06320794294504266,
+        "pr_auc": 0.13682559538770053,
+        "lift": 2.1646898951713416
+      },
+      {
+        "size": "1-9 staff",
+        "companies": 483890,
+        "rate": 0.04043480956415714,
+        "pr_auc": 0.11709974977051034,
+        "lift": 2.896013386305441
+      },
+      {
+        "size": "10-49 staff",
+        "companies": 52684,
+        "rate": 0.015374686811935313,
+        "pr_auc": 0.08039234456969999,
+        "lift": 5.228876890506264
+      },
+      {
+        "size": "50+ staff",
+        "companies": 9005,
+        "rate": 0.009772348695169351,
+        "pr_auc": 0.052266024012664745,
+        "lift": 5.348358479932341
+      }
+    ]
+  },
+  "reliability": {
+    "lightgbm": [
+      {
+        "bin": 0,
+        "predicted": 0.006678517458711074,
+        "observed": 0.0029574965495873587,
+        "n": 71006
+      },
+      {
+        "bin": 1,
+        "predicted": 0.012141050681677826,
+        "observed": 0.006013661009788043,
+        "n": 71005
+      },
+      {
+        "bin": 2,
+        "predicted": 0.01743873123688289,
+        "observed": 0.010534469403563129,
+        "n": 71005
+      },
+      {
+        "bin": 3,
+        "predicted": 0.02313608026070658,
+        "observed": 0.01708330399267657,
+        "n": 71005
+      },
+      {
+        "bin": 4,
+        "predicted": 0.029791185371154945,
+        "observed": 0.02340680233786353,
+        "n": 71005
+      },
+      {
+        "bin": 5,
+        "predicted": 0.03793561276808697,
+        "observed": 0.03280050700654884,
+        "n": 71005
+      },
+      {
+        "bin": 6,
+        "predicted": 0.04880869991312701,
+        "observed": 0.043785648897964935,
+        "n": 71005
+      },
+      {
+        "bin": 7,
+        "predicted": 0.06452193257055513,
+        "observed": 0.058164917963523695,
+        "n": 71005
+      },
+      {
+        "bin": 8,
+        "predicted": 0.0896865521123275,
+        "observed": 0.08288148721920992,
+        "n": 71005
+      },
+      {
+        "bin": 9,
+        "predicted": 0.16905136045984243,
+        "observed": 0.15698673351547757,
+        "n": 71006
+      }
+    ],
+    "logistic": [
+      {
+        "bin": 0,
+        "predicted": 0.013740074186255604,
+        "observed": 0.004436244824381038,
+        "n": 71006
+      },
+      {
+        "bin": 1,
+        "predicted": 0.019537047693366706,
+        "observed": 0.00922470248574044,
+        "n": 71005
+      },
+      {
+        "bin": 2,
+        "predicted": 0.023890088572836525,
+        "observed": 0.013548341666079853,
+        "n": 71005
+      },
+      {
+        "bin": 3,
+        "predicted": 0.02833243254359598,
+        "observed": 0.020153510316174916,
+        "n": 71005
+      },
+      {
+        "bin": 4,
+        "predicted": 0.03324006784999897,
+        "observed": 0.029350045771424547,
+        "n": 71005
+      },
+      {
+        "bin": 5,
+        "predicted": 0.03936841455770158,
+        "observed": 0.035800295753820155,
+        "n": 71005
+      },
+      {
+        "bin": 6,
+        "predicted": 0.048024159168353106,
+        "observed": 0.046362932187874094,
+        "n": 71005
+      },
+      {
+        "bin": 7,
+        "predicted": 0.061514496562551195,
+        "observed": 0.05824941905499613,
+        "n": 71005
+      },
+      {
+        "bin": 8,
+        "predicted": 0.0842785611659663,
+        "observed": 0.08421942116752341,
+        "n": 71005
+      },
+      {
+        "bin": 9,
+        "predicted": 0.143948247297921,
+        "observed": 0.1332704278511675,
+        "n": 71006
+      }
+    ]
+  },
+  "lightgbm_shap": {
+    "fixed_share": 0.2897,
+    "turnover_change": 0.2534,
+    "caen2": 0.1697,
+    "margin": 0.1211,
+    "filed_t2": 0.1178,
+    "equity_change": 0.1071,
+    "employees_change": 0.0944,
+    "receivable_days": 0.0914,
+    "debt_ratio": 0.0707,
+    "inventory_days": 0.0693,
+    "log_employees": 0.0669,
+    "slog_turnover": 0.0619,
+    "slog_equity": 0.0597,
+    "slog_assets": 0.0525,
+    "cash_to_debts": 0.0449,
+    "slog_cash": 0.0432,
+    "slog_debts": 0.0264,
+    "expense_ratio": 0.0245,
+    "paid_capital_min": 0.0178,
+    "full_form": 0.0161,
+    "no_employees": 0.0094,
+    "loss_two_years": 0.0036,
+    "loss": 0.002,
+    "turnover_halved": 0.0016,
+    "had_prev": 0.0014,
+    "equity_negative": 0.0007
+  },
+  "logistic_coefficients": {
+    "cat__caen2_69": -0.5071,
+    "cat__caen2_71": -0.4893,
+    "cat__caen2_86": -0.4843,
+    "num__slog_equity": -0.4016,
+    "cat__caen2_74": -0.3767,
+    "num__equity_negative": -0.3561,
+    "cat__caen2_62": -0.3385,
+    "cat__caen2_56": 0.3031,
+    "cat__caen2_10": 0.2744,
+    "num__fixed_share": -0.247,
+    "cat__caen2_14": 0.2457,
+    "cat__caen2_85": -0.2445,
+    "cat__caen2_41": 0.2383,
+    "cat__caen2_73": -0.2307,
+    "cat__caen2_53": 0.2284,
+    "num__turnover_halved": 0.2154,
+    "cat__caen2_01": -0.2103,
+    "cat__caen2_59": -0.2051,
+    "cat__caen2_70": -0.1905,
+    "cat__caen2_90": -0.1715,
+    "cat__caen2_79": -0.1694,
+    "cat__caen2_75": -0.1626,
+    "cat__caen2_55": -0.1625,
+    "cat__caen2_68": -0.1502,
+    "cat__caen2_15": 0.1479
+  },
+  "minutes": 8.4,
+  "sample": 1.0
+}

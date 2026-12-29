@@ -1,0 +1,115 @@
+{
+  "filings_per_year": {
+    "2016": 698447,
+    "2017": 729495,
+    "2018": 705420,
+    "2019": 737873,
+    "2020": 755801,
+    "2021": 781470,
+    "2022": 862564,
+    "2023": 890836,
+    "2024": 968594,
+    "2025": 983796
+  },
+  "by_year": [
+    {
+      "year": 2016,
+      "active": 521902,
+      "miss_next": 23301,
+      "miss_next_rate": 0.04464631290932014,
+      "back_in_t2": 1344.0,
+      "back_share": 0.057679927900090126,
+      "label_positives": 21957.0,
+      "label_rate": 0.04207111679970569
+    },
+    {
+      "year": 2017,
+      "active": 548938,
+      "miss_next": 50725,
+      "miss_next_rate": 0.09240569973293887,
+      "back_in_t2": 13921.0,
+      "back_share": 0.2744406111384919,
+      "label_positives": 36804.0,
+      "label_rate": 0.06704582302555115
+    },
+    {
+      "year": 2018,
+      "active": 542688,
+      "miss_next": 38584,
+      "miss_next_rate": 0.07109794209564244,
+      "back_in_t2": 9553.0,
+      "back_share": 0.24758967447646693,
+      "label_positives": 29031.0,
+      "label_rate": 0.053494825756235626
+    },
+    {
+      "year": 2019,
+      "active": 573965,
+      "miss_next": 42639,
+      "miss_next_rate": 0.0742885019121375,
+      "back_in_t2": 12109.0,
+      "back_share": 0.28398883651117524,
+      "label_positives": 30530.0,
+      "label_rate": 0.05319139668795136
+    },
+    {
+      "year": 2020,
+      "active": 587538,
+      "miss_next": 47652,
+      "miss_next_rate": 0.08110454132328462,
+      "back_in_t2": 19877.0,
+      "back_share": 0.41712834718374886,
+      "label_positives": 27775.0,
+      "label_rate": 0.04727353805200685
+    },
+    {
+      "year": 2021,
+      "active": 615978,
+      "miss_next": 35623,
+      "miss_next_rate": 0.057831610869219355,
+      "back_in_t2": 8293.0,
+      "back_share": 0.23279903433175195,
+      "label_positives": 27330.0,
+      "label_rate": 0.04436846770501544
+    },
+    {
+      "year": 2022,
+      "active": 688006,
+      "miss_next": 52586,
+      "miss_next_rate": 0.07643247297261943,
+      "back_in_t2": 20766.0,
+      "back_share": 0.39489597991860953,
+      "label_positives": 31820.0,
+      "label_rate": 0.04624959666049424
+    },
+    {
+      "year": 2023,
+      "active": 710052,
+      "miss_next": 33932,
+      "miss_next_rate": 0.04778804932596486,
+      "back_in_t2": 3072.0,
+      "back_share": 0.09053400919486031,
+      "label_positives": 30860.0,
+      "label_rate": 0.043461605628883515
+    },
+    {
+      "year": 2024,
+      "active": 757191,
+      "miss_next": 41782,
+      "miss_next_rate": 0.05518026495296431,
+      "back_in_t2": NaN,
+      "back_share": NaN,
+      "label_positives": NaN,
+      "label_rate": NaN
+    }
+  ],
+  "dataset_years": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "dataset_rows": 3718227
+}

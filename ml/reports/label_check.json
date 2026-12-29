@@ -1,0 +1,19 @@
+{
+  "label_year": 2023,
+  "per_label": 2000,
+  "checked_on": "2026-12-29",
+  "share": {
+    "still filing": {
+      "declared inactive by ANAF": 0.0425,
+      "dissolution / liquidation": 0.0015,
+      "registered, active": 0.9075,
+      "struck off": 0.0485
+    },
+    "stopped filing": {
+      "declared inactive by ANAF": 0.369,
+      "dissolution / liquidation": 0.0155,
+      "registered, active": 0.102,
+      "struck off": 0.5135
+    }
+  }
+}

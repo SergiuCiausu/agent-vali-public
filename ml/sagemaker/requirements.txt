@@ -1,0 +1,4 @@
+# Installed by SageMaker's scikit-learn container before train_entry.py runs.
+# pandas, numpy and scikit-learn come with the container.
+lightgbm>=4.3,<5
+pyarrow>=14
