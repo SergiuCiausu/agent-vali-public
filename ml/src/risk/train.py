@@ -1,11 +1,12 @@
 """
-Gold → models and the report: baselines, tuned logistic regression, tuned LightGBM.
+Gold → models and the report: baselines, tuned logistic regression, tuned gradient boosting
+(scikit-learn).
 
     python -m risk.train [--sample 0.1]
 
 Split by time, never at random:
   train       the oldest label years (all but the newest two)
-  validation  the second newest: tuning, early stopping and the F1 threshold
+  validation  the second newest: tuning, the number of trees and the F1 threshold
   test        the newest, used once at the end
 Writes reports/metrics.json, reports/*.png and data/models/. --sample trains on a share
 of the rows, for a quick end-to-end check.
@@ -45,18 +46,19 @@ def tune_logistic(train: pd.DataFrame, val: pd.DataFrame, seed: int = 0) -> tupl
     return {"strength": best["strength"], "class_weight": best["class_weight"]}, trials
 
 
-def tune_lightgbm(train: pd.DataFrame, val: pd.DataFrame) -> tuple[dict, list[dict], object]:
+def tune_boosting(train: pd.DataFrame, val: pd.DataFrame) -> tuple[dict, list[dict], models.Boosting]:
+    """Leaves × minimum companies per leaf; trees chosen on the validation year; scored by its PR-AUC."""
     trials, best_model = [], None
     for leaves in (15, 63):
-        for min_child in (100, 1000):
-            m = models.fit_lightgbm(models.lightgbm(num_leaves=leaves, min_child_samples=min_child), train, val)
+        for min_leaf in (100, 1000):
+            m = models.fit_boosting(train, val, max_leaf_nodes=leaves, min_samples_leaf=min_leaf)
             ap = ev.scores(val.y.to_numpy(), models.predict(m, val), prob=False)["pr_auc"]
-            trials.append({"num_leaves": leaves, "min_child_samples": min_child, "trees": int(m.best_iteration_), "val_pr_auc": ap})
-            print(f"    lightgbm leaves={leaves:<3} min_child={min_child:<5} trees={m.best_iteration_:<5} val PR-AUC {ap:.4f}", flush=True)
+            trials.append({"max_leaf_nodes": leaves, "min_samples_leaf": min_leaf, "trees": m.trees, "val_pr_auc": ap})
+            print(f"    boosting leaves={leaves:<3} min_leaf={min_leaf:<5} trees={m.trees:<5} val PR-AUC {ap:.4f}", flush=True)
             if best_model is None or ap > max(t["val_pr_auc"] for t in trials[:-1]):
                 best_model = m
     best = max(trials, key=lambda t: t["val_pr_auc"])
-    return {k: best[k] for k in ("num_leaves", "min_child_samples", "trees")}, trials, best_model
+    return {k: best[k] for k in ("max_leaf_nodes", "min_samples_leaf", "trees")}, trials, best_model
 
 
 def main() -> None:
@@ -79,24 +81,24 @@ def main() -> None:
     lr_params, lr_trials = tune_logistic(train, val)
     print("  refitting the best on all training rows…", flush=True)
     lr = models.logistic(lr_params["strength"], lr_params["class_weight"]).fit(train, train.y)
-    print("Tuning LightGBM…", flush=True)
-    lgb_params, lgb_trials, lgbm = tune_lightgbm(train, val)
+    print("Tuning gradient boosting…", flush=True)
+    gb_params, gb_trials, gb = tune_boosting(train, val)
 
     rng = np.random.default_rng(0)
     scorers = {
-        "lightgbm": lambda d: models.predict(lgbm, d),
+        "boosting": lambda d: models.predict(gb, d),
         "logistic": lambda d: models.predict(lr, d),
         "rule": models.rule_score,
         "random": lambda d: rng.random(len(d)),
     }
-    probabilistic = {"lightgbm", "logistic"}
+    probabilistic = {"boosting", "logistic"}
     val_s = {n: f(val) for n, f in scorers.items()}
     test_s = {n: f(test) for n, f in scorers.items()}
     yv, yt = val.y.to_numpy(), test.y.to_numpy()
 
     results: dict = {"years": years, "rows": {"train": len(train), "validation": len(val), "test": len(test)},
-                     "params": {"logistic": lr_params, "lightgbm": lgb_params},
-                     "tuning": {"logistic": lr_trials, "lightgbm": lgb_trials}, "validation": {}, "test": {}}
+                     "params": {"logistic": lr_params, "boosting": gb_params},
+                     "tuning": {"logistic": lr_trials, "boosting": gb_trials}, "validation": {}, "test": {}}
     for name in scorers:
         results["validation"][name] = ev.scores(yv, val_s[name], prob=name in probabilistic)
         r = ev.scores(yt, test_s[name], prob=name in probabilistic)
@@ -105,14 +107,14 @@ def main() -> None:
         results["test"][name] = r
 
     print("Bootstrap and slices…", flush=True)
-    results["bootstrap_test"] = ev.bootstrap(yt, {"lightgbm": test_s["lightgbm"], "logistic": test_s["logistic"], "rule": test_s["rule"]})
+    results["bootstrap_test"] = ev.bootstrap(yt, {"boosting": test_s["boosting"], "logistic": test_s["logistic"], "rule": test_s["rule"]})
     size = pd.cut(test.log_employees.pipe(np.expm1), [b[0] for b in ev.SIZE_BANDS] + [ev.SIZE_BANDS[-1][1]],
                   labels=[b[2] for b in ev.SIZE_BANDS])
-    results["by_size"] = {n: ev.by_slice(test.assign(size=size), test_s[n], "size").to_dict(orient="records") for n in ("lightgbm", "logistic")}
+    results["by_size"] = {n: ev.by_slice(test.assign(size=size), test_s[n], "size").to_dict(orient="records") for n in ("boosting", "logistic")}
     results["reliability"] = {n: ev.reliability(yt, test_s[n]).to_dict(orient="records") for n in probabilistic}
-    shap = models.shap_importance(lgbm, test)
+    shap = models.shap_importance(gb, test)
     coef = models.logistic_coefficients(lr)
-    results["lightgbm_shap"] = shap.round(4).to_dict()
+    results["boosting_shap"] = shap.round(4).to_dict()
     results["logistic_coefficients"] = coef.head(25).round(4).to_dict()
     results["minutes"] = round((time.time() - t0) / 60, 1)
     results["sample"] = a.sample
@@ -121,7 +123,7 @@ def main() -> None:
     (REPORTS / "metrics.json").write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
     mdir = DATA / "models"
     mdir.mkdir(parents=True, exist_ok=True)
-    lgbm.booster_.save_model(str(mdir / "lightgbm.txt"))
+    joblib.dump(gb, mdir / "boosting.joblib")
     joblib.dump(lr, mdir / "logistic.joblib")
     if not a.no_charts:
         from risk import charts  # matplotlib only when drawing (not in the SageMaker container)
@@ -133,8 +135,8 @@ def main() -> None:
     print(f"\nTest year {years['test']} ({len(test):,} companies, {yt.mean():.2%} stop filing):")
     print(show.to_string(float_format=lambda x: f"{x:.4f}"))
     ci = results["bootstrap_test"]
-    print(f"LightGBM − logistic PR-AUC, 90% interval: {ci['lightgbm_minus_logistic_pr_auc_90ci'][0]:+.4f} to {ci['lightgbm_minus_logistic_pr_auc_90ci'][1]:+.4f}")
-    print(f"Top LightGBM drivers: {', '.join(shap.index[:6])}")
+    print(f"Boosting − logistic PR-AUC, 90% interval: {ci['boosting_minus_logistic_pr_auc_90ci'][0]:+.4f} to {ci['boosting_minus_logistic_pr_auc_90ci'][1]:+.4f}")
+    print(f"Top boosting drivers: {', '.join(shap.index[:6])}")
     print(f"Wrote {REPORTS / 'metrics.json'} in {results['minutes']} min")
 
 

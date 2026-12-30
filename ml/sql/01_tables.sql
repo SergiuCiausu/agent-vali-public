@@ -1,4 +1,4 @@
--- Athena tables over the parquet files in S3 (run once; replace <bucket>).
+-- Athena tables over the parquet files in S3. `python -m risk.aws athena` runs this with <bucket> filled in.
 -- Partition projection: Athena finds the year=… folders itself, no MSCK REPAIR needed.
 
 CREATE DATABASE IF NOT EXISTS ro_company_risk;

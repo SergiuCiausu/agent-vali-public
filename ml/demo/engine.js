@@ -1,7 +1,7 @@
 /*
  * The closure model in the browser: features from raw balance-sheet lines (a copy of
- * src/risk/features.py), LightGBM tree walking with TreeSHAP, the logistic regression
- * and the hand-written rule. Data comes from model.json (python -m risk.demo).
+ * src/risk/features.py), scikit-learn gradient-boosting trees with TreeSHAP, the logistic
+ * regression and the hand-written rule. Data comes from model.json (python -m risk.demo).
  */
 (function (root) {
   "use strict";
@@ -15,8 +15,8 @@
   ];
   const FEATURES = NUMERIC.concat(["caen2"]);
 
-  // ---- log1p rounded the way numpy rounds it (correctly). Math.log1p can be one bit off, and
-  // LightGBM puts thresholds exactly on training values, so one bit can change a branch.
+  // ---- log1p rounded the way numpy rounds it (correctly). Math.log1p can be one bit off, and a
+  // value that lands exactly on a split threshold would then take the other branch.
   // Double-double arithmetic: a value is hi + lo.
   const SPLIT = 134217729; // 2^27 + 1
   function twoSum(a, b) { const s = a + b, v = s - a; return [s, (a - (s - v)) + (b - v)]; }
@@ -100,24 +100,21 @@
     return f;
   }
 
-  /** The vector the trees read: numbers, then the industry as its category index (NaN if unseen). */
-  function vector(model, f) {
-    const x = NUMERIC.map((k) => f[k]);
-    const idx = model.lightgbm.caen2.indexOf(f.caen2);
-    x.push(idx < 0 ? NaN : idx);
-    return x;
+  /** The industry as the trees read it: its closure rate in the training years (overall rate if unseen). */
+  function industryRate(model, caen2) {
+    const r = model.boosting.rates[caen2];
+    return r === undefined ? model.boosting.prior : r;
   }
 
-  // LightGBM's NumericalDecision / CategoricalDecision (include/LightGBM/tree.h).
+  /** The vector the trees read: the numbers, then the industry's rate (models.Boosting.matrix). */
+  function vector(model, f) {
+    return NUMERIC.map((k) => f[k]).concat([industryRate(model, f.caen2)]);
+  }
+
+  // scikit-learn's _predict_one_from_raw_data (ensemble/_hist_gradient_boosting/_predictor.pyx):
+  // a missing value follows the node's flag, any other value goes left when <= the threshold.
   function goLeft(tr, i, fval) {
-    if (tr.c[i] === 1) {
-      if (Number.isNaN(fval)) return false;  // unseen industry: right, as in LightGBM
-      const v = Math.trunc(fval);
-      return v >= 0 && tr.t[i].indexOf(v) >= 0;
-    }
-    const miss = tr.m[i];
-    if (miss !== 2 && Number.isNaN(fval)) fval = 0;
-    if ((miss === 1 && Math.abs(fval) <= 1e-35) || (miss === 2 && Number.isNaN(fval))) return tr.d[i] === 1;
+    if (Number.isNaN(fval)) return tr.d[i] === 1;
     return fval <= tr.t[i];
   }
 
@@ -128,15 +125,15 @@
   }
 
   function rawScore(model, x) {
-    let s = 0;
-    for (const tr of model.lightgbm.trees) s += tr.v[leafOf(tr, x)];
+    let s = model.boosting.baseline;
+    for (const tr of model.boosting.trees) s += tr.v[leafOf(tr, x)];
     return s;
   }
 
   const sigmoid = (z) => 1 / (1 + Math.exp(-z));
 
-  // ---- TreeSHAP (Lundberg et al. 2018, Algorithm 2), as LightGBM's tree.cpp implements it
-  // (TreeSHAP, ExtendPath, UnwindPath, UnwoundPathSum), with data counts as cover.
+  // ---- TreeSHAP (Lundberg et al. 2018, Algorithm 2: ExtendPath, UnwindPath, UnwoundPathSum),
+  // with the training counts as cover: the path-dependent TreeSHAP of shap's TreeExplainer.
   function extend(m, pz, po, pi) {
     const l = m.length;
     m.push({ d: pi, z: pz, o: po, w: l === 0 ? 1 : 0 });
@@ -200,8 +197,8 @@
   /** Per-feature contributions in log-odds, plus the base value; they add up to the raw score. */
   function shap(model, x) {
     const phi = new Array(FEATURES.length).fill(0);
-    let base = 0;
-    for (const tr of model.lightgbm.trees) {
+    let base = model.boosting.baseline;
+    for (const tr of model.boosting.trees) {
       if (tr._ev === undefined) tr._ev = expectedValue(tr);
       base += tr._ev;
       shapTree(tr, x, phi);
@@ -236,7 +233,7 @@
   function predictFeatures(model, f) {
     const x = vector(model, f);
     const raw = rawScore(model, x);
-    return { features: f, x, lightgbm: sigmoid(raw), raw, logistic: logistic(model, f), rule: rule(f) };
+    return { features: f, x, boosting: sigmoid(raw), raw, logistic: logistic(model, f), rule: rule(f) };
   }
 
   /** A sample row (python -m risk.demo) as a company. */
@@ -248,7 +245,7 @@
     if (prev) { P = {}; model.lines_prev.forEach((k, i) => { P[k] = prev[i]; }); }
     let F = null;
     if (pyF) { F = {}; FEATURES.forEach((k, i) => { F[k] = pyF[i] === null ? NaN : pyF[i]; }); }
-    return { company: { t: T, prev: P, filed_t2: t2 === 1, form, caen2 }, y, py: { lightgbm: pyL, logistic: pyR, features: F } };
+    return { company: { t: T, prev: P, filed_t2: t2 === 1, form, caen2 }, y, py: { boosting: pyL, logistic: pyR, features: F } };
   }
 
   // ---- Metrics, the same definitions as src/risk/evaluate.py
@@ -303,5 +300,5 @@
     return out;
   }
 
-  root.ClosureModel = { NUMERIC, FEATURES, features, vector, predict, predictFeatures, shap, fromRow, prAuc, rocAuc, topShare, prCurve, sigmoid };
+  root.ClosureModel = { NUMERIC, FEATURES, features, vector, industryRate, predict, predictFeatures, shap, fromRow, prAuc, rocAuc, topShare, prCurve, sigmoid };
 })(typeof window !== "undefined" ? window : globalThis);

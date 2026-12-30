@@ -115,7 +115,7 @@ The ICP score takes optional inputs, so a lead with half its data still gets a s
 
 ## The ML project: which companies stop filing?
 
-Agent Vali's lead discovery reads the same public balance sheets, so the ML side lives here too, on open data only. [`ml/`](ml) predicts which Romanian companies will stop filing for two years (closed, struck off or dormant) from 8.1M filings, 2016–2025. On the 2023 test year, LightGBM reaches PR-AUC 0.160 against 0.122 for a tuned logistic regression and 0.044 for random. In the riskiest 1%, one company in three stops filing. The label was checked against ANAF's register, and the split is by time. The pipeline runs on AWS (S3, Athena, a SageMaker training job, Model Registry) and is orchestrated by Airflow.
+Agent Vali's lead discovery reads the same public balance sheets, so the ML side lives here too, on open data only. [`ml/`](ml) predicts which Romanian companies will stop filing for two years (closed, struck off or dormant) from 8.1M filings, 2016–2025. On the 2023 test year, gradient boosting (scikit-learn) reaches PR-AUC 0.160 against 0.122 for a tuned logistic regression and 0.044 for random. In the riskiest 1%, one company in three stops filing. The label was checked against ANAF's register, and the split is by time. The deploy is built for AWS (S3 and Athena, a SageMaker training job, versions in the Model Registry, batch scoring with Batch Transform) and orchestrated by Airflow. A live demo page runs the model in the browser and checks itself against Python.
 → [`ml/README.md`](ml/README.md) · [`ml/PLAN.md`](ml/PLAN.md)
 
 ## What's in this repository
@@ -131,7 +131,7 @@ Agent Vali's lead discovery reads the same public balance sheets, so the ML side
 | [`packages/ui`](packages/ui) | Design tokens and shared components | |
 | [`convex`](convex) | Server excerpts: lead discovery, AI monitor, read-only mode, quote comparison, supplier web scout | |
 | [`demo`](demo) | The demo app (Vite + React) | |
-| [`ml`](ml) | Python: the company-closure model on public data, and its AWS + Airflow pipeline | 11 |
+| [`ml`](ml) | Python: the company-closure model on public data, and its AWS + Airflow pipeline | 14 |
 
 <details>
 <summary><b>What's kept private</b></summary>

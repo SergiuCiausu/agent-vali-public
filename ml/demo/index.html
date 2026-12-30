@@ -178,10 +178,11 @@ td.num { font-family: var(--font-num); }
 .pyvs .note { margin: 6px 0 10px; }
 .pyvs table { min-width: 0; font-size: 12px; }
 .pyvs td.k { white-space: normal; min-width: 120px; }
-.pyvs td, .pyvs th { padding: 5px 7px; }
+.pyvs td, .pyvs th { padding: 5px 6px; }
+.pyvs td.num { font-size: 11px; }
 .pyvs tr.grp th { text-align: left; background: var(--sunken); font-size: 12px; color: var(--ink); font-weight: 700; }
 .pyvs tr.grp th small { display: block; white-space: normal; font-weight: 500; color: var(--muted); font-family: var(--font-num); }
-.pyvs td.k code { display: block; font-family: var(--font-num); font-size: 11px; color: var(--muted); }
+.pyvs td.k code { display: block; overflow-wrap: anywhere; font-family: var(--font-num); font-size: 11px; color: var(--muted); }
 .pyvs td.same { color: var(--down); } .pyvs td.diff { color: var(--up); }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: 0; }
 .best { font-weight: 600; }
@@ -291,7 +292,7 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
         <div class="outcome none" id="outcome"></div>
         <div class="why">
           <h3>Why this score</h3>
-          <p class="note">TreeSHAP: starting from the average company, each line moves the LightGBM score up (red) or down
+          <p class="note">TreeSHAP: starting from the average company, each line moves the boosting model’s score up (red) or down
             (green). The moves add up exactly to this company’s score.</p>
           <div class="bars" id="bars"></div>
         </div>
@@ -326,7 +327,7 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
       </div>
       <div class="chart">
         <h3>Do the percentages mean what they say?</h3>
-        <p>Companies grouped into tenths by LightGBM’s predicted chance, against the share that actually stopped. On the
+        <p>Companies grouped into tenths by the boosting model’s predicted chance, against the share that actually stopped. On the
           diagonal, a 20% prediction comes true one time in five.</p>
         <svg id="cal" viewBox="0 0 420 300" role="img" aria-label="Calibration chart"></svg>
       </div>
@@ -403,8 +404,8 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
   // ---------------------------------------------------------------- form
   function buildForm() {
     const sel = $("caen2");
-    const codes = model.lightgbm.caen2.slice().sort();
-    sel.innerHTML = codes.map((c) => `<option value="${c}">${c} · ${esc(CAEN[c] || "Division " + c)}</option>`).join("");
+    const codes = Object.keys(model.boosting.rates).sort();
+    sel.innerHTML = codes.map((c) => `<option value="${c}">${c} · ${esc(CAEN[c] || "Division " + c)} · ${pct(model.boosting.rates[c])} stop</option>`).join("");
     $("lines-t").innerHTML = LINES_T.map(([k, lab, code]) =>
       `<div class="field"><label for="t-${k}">${lab} <span class="code">${code}</span></label><input type="text" inputmode="decimal" id="t-${k}"></div>`).join("");
     $("lines-prev").innerHTML = LINES_PREV.map(([k, lab, code]) =>
@@ -456,21 +457,21 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
     const c = readCompany();
     const p = M.predict(model, c);
     const s = M.shap(model, p.x);
-    const rate = model.metrics.test.lightgbm.rate;
-    $("p-lgbm").textContent = pct(p.lightgbm);
-    const times = p.lightgbm / rate;
+    const rate = model.metrics.test.boosting.rate;
+    $("p-lgbm").textContent = pct(p.boosting);
+    const times = p.boosting / rate;
     $("p-what").innerHTML = times >= 1
       ? `<b>${times.toFixed(1)}×</b> the average company (${pct(rate)})`
       : `<b>${(1 / times).toFixed(1)}×</b> lower than the average company (${pct(rate)})`;
     // Meter on a square-root scale, so small chances stay visible.
     const sc = (v) => Math.sqrt(Math.min(1, Math.max(0, v)));
-    $("meter-fill").style.width = (sc(p.lightgbm) * 100).toFixed(2) + "%";
-    $("meter-fill").style.background = p.lightgbm >= rate ? "var(--up)" : "var(--down)";
+    $("meter-fill").style.width = (sc(p.boosting) * 100).toFixed(2) + "%";
+    $("meter-fill").style.background = p.boosting >= rate ? "var(--up)" : "var(--down)";
     $("meter-scale").innerHTML = [0.01, 0.25, 0.5, 1].map((v) => `<span style="left:${(sc(v) * 100).toFixed(1)}%">${v * 100}%</span>`).join("") + `<span class="base" style="left:${(sc(rate) * 100).toFixed(1)}%; top: 12px">avg</span>`
       + `<span class="flag" style="left:${(sc(FLAG) * 100).toFixed(1)}%; top: 12px">flag ${pct(FLAG)}</span>`;
     // Percentile among the sample.
     let lo = 0, hi = pctSorted.length;
-    while (lo < hi) { const m = (lo + hi) >> 1; if (pctSorted[m] < p.lightgbm) lo = m + 1; else hi = m; }
+    while (lo < hi) { const m = (lo + hi) >> 1; if (pctSorted[m] < p.boosting) lo = m + 1; else hi = m; }
     const share = lo / pctSorted.length;
     $("f-pct").textContent = share > 0.99 ? ">99%" : share < 0.01 ? "<1%" : pct(share, 0);
     $("f-lr").textContent = pct(p.logistic);
@@ -509,21 +510,22 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
     let h = `<thead><tr><th>Line</th><th>Python</th><th>This page</th><th>Difference</th></tr></thead><tbody>`;
     h += grp("Features", "pandas joins + numpy log1p / clip · src/risk/features.py");
     for (const k of M.FEATURES) h += row(NAMES[k] || k, k, r ? r.py.features[k] : null, p.features[k]);
-    h += grp("Predictions", "LightGBM booster.predict · scikit-learn predict_proba");
-    h += row("LightGBM", "booster.predict", r ? r.py.lightgbm : null, p.lightgbm);
-    h += row("Logistic regression", "predict_proba[:, 1]", r ? r.py.logistic : null, p.logistic);
-    const pc = r && sourceRow < sample.py_contrib.length ? sample.py_contrib[sourceRow] : null;
+    h += row("Industry as the trees read it: its closure rate", "Boosting.matrix", r ? M.industryRate(model, r.py.features.caen2) : null, p.x[p.x.length - 1]);
+    h += grp("Predictions", "scikit-learn predict_proba[:, 1]");
+    h += row("Gradient boosting", "HistGradientBoosting", r ? r.py.boosting : null, p.boosting);
+    h += row("Logistic regression", "LogisticRegression", r ? r.py.logistic : null, p.logistic);
+    const pc = r ? sample.py_shap[sourceRow] : null;
     if (pc || !r) {
-      h += grp("SHAP contributions, log-odds", "LightGBM predict(pred_contrib=True)");
-      h += row("Average company (start)", "expected_value", pc ? pc[pc.length - 1] : null, s.base);
+      h += grp("SHAP contributions, log-odds", "shap.TreeExplainer(model).shap_values");
+      h += row("Average company (start)", "expected_value", pc ? sample.py_shap_base : null, s.base);
       M.FEATURES.forEach((k, i) => { h += row(NAMES[k] || k, k, pc ? pc[i] : null, s.phi[i]); });
     }
     $("pyvs").innerHTML = h + "</tbody>";
     $("pyvs-note").innerHTML = !r
       ? "You edited this company, so Python never saw it: only the page’s numbers are shown. Pick a test company to compare."
-      : `Python built this company’s features with pandas and numpy, then scored them with LightGBM and scikit-learn, before the page was made.
+      : `Python built this company’s features with pandas and numpy, scored them with scikit-learn and explained them with the shap library, before the page was made.
          The page computed everything again in your browser from the raw balance sheet.`
-        + (pc ? "" : ` Python’s SHAP values were exported for the first ${sample.py_contrib.length} test companies only, so they’re left out here.`);
+        + " Python’s SHAP values are rounded to 9 significant digits in the file, so tiny differences there are expected.";
   }
 
   // The flag line: the F1 threshold picked on the validation year, applied unchanged to the test year.
@@ -532,12 +534,12 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
 
   function renderVerdict(c, p, s, r) {
     const v = window.ClosureVerdict.judge({
-      FEATURES: M.FEATURES, phi: s.phi, features: p.features, company: c, score: p.lightgbm, flag: FLAG,
-      rate: model.metrics.test.lightgbm.rate, outcome: r ? r.y : null,
+      FEATURES: M.FEATURES, phi: s.phi, features: p.features, company: c, score: p.boosting, flag: FLAG,
+      rate: model.metrics.test.boosting.rate, outcome: r ? r.y : null,
       industry: CAEN[p.features.caen2] || "division " + p.features.caen2, pool,
     });
     const o = $("outcome"), y1 = sample.test_year + 1, y2 = sample.test_year + 2;
-    const line = `${pct(p.lightgbm)}, ${v.flagged ? "over" : "under"} the ${pct(FLAG)} flag line`;
+    const line = `${pct(p.boosting)}, ${v.flagged ? "over" : "under"} the ${pct(FLAG)} flag line`;
     const ul = (xs, cls) => xs.length ? `<ul class="${cls}">${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="vgroup">Nothing strong.</p>`;
     const cols = `<div class="vcols"><div><h4>Pointed to stopping</h4>${ul(v.factors.up, "up")}</div><div><h4>Pointed to staying</h4>${ul(v.factors.down, "down")}</div></div>`;
     const g = v.group;
@@ -557,7 +559,7 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
       ${cols}
       <p>${v.kind === "caught" || v.kind === "clear" ? "" : "<b>Likely story:</b> "}${esc(v.story)}${v.close ? " " + esc(v.close) : ""}</p>
       <p class="vgroup">${groupText}</p>
-      <p class="py">Python’s prediction for it: ${pct(r.py.lightgbm, 2)} · this page: ${pct(p.lightgbm, 2)}</p>`;
+      <p class="py">Python’s prediction for it: ${pct(r.py.boosting, 2)} · this page: ${pct(p.boosting, 2)}</p>`;
   }
 
   function featureValue(k, f, c) {
@@ -575,7 +577,7 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
       case "turnover_change": return pv ? `${lei(pv.turnover)} → ${lei(t.turnover)}` : "no filing last year";
       case "employees_change": return pv ? `${Math.round(pv.employees)} → ${Math.round(t.employees)}` : "no filing last year";
       case "equity_change": return pv ? `${lei(pv.equity)} → ${lei(t.equity)}` : "no filing last year";
-      case "caen2": return `${f.caen2} · ${CAEN[f.caen2] || "unknown"}`;
+      case "caen2": return `${f.caen2} · ${CAEN[f.caen2] || "unknown"}, where ${pct(M.industryRate(model, f.caen2))} stop`;
       default: return yes(f[k] === 1);
     }
   }
@@ -592,13 +594,13 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
       h += `<div class="lab" title="${sign(x.v)} log-odds">${NAMES[x.k]} <span class="val">${esc(featureValue(x.k, p.features, c))}</span></div>${bar(x.v)}`;
     }
     h += `<div class="lab" title="${sign(rest)} log-odds">${items.length - 8} other lines</div>${bar(rest)}`;
-    h += `<div class="lab tot">This company</div><div class="lab tot num" style="text-align:right">${pct(p.lightgbm)}</div>`;
+    h += `<div class="lab tot">This company</div><div class="lab tot num" style="text-align:right">${pct(p.boosting)}</div>`;
     $("bars").innerHTML = h;
   }
 
   // ---------------------------------------------------------------- evidence
   const MODELS = [
-    { key: "lightgbm", name: "LightGBM", color: "var(--m-lgbm)" },
+    { key: "boosting", name: "Gradient boosting", color: "var(--m-lgbm)" },
     { key: "logistic", name: "Logistic regression", color: "var(--m-lr)" },
     { key: "rule", name: "Analyst’s rule", color: "var(--m-rule)" },
     { key: "random", name: "Random guess", color: "var(--m-rand)" },
@@ -616,17 +618,17 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
       res[m.key] = { pr_auc: M.prAuc(y, s), roc_auc: M.rocAuc(y, s), recall_top10pct: M.topShare(y, s, 0.1).recall, precision_top1pct: M.topShare(y, s, 0.01).precision };
     }
     // Cards
-    const top100 = M.topShare(y, scores.lightgbm, 100 / n).precision * 100;
+    const top100 = M.topShare(y, scores.boosting, 100 / n).precision * 100;
     $("cards").innerHTML = `
-      <div class="card"><div class="v">${Math.round(top100)} of 100</div><div class="k">of LightGBM’s riskiest 100 here really stopped filing. Picking 100 at random finds about ${Math.round(P / n * 100)}.</div></div>
-      <div class="card"><div class="v">${pct(res.lightgbm.recall_top10pct, 0)}</div><div class="k">of all the companies that stopped are in its riskiest 10%. A random 10% holds 10%.</div></div>
-      <div class="card"><div class="v">${(res.lightgbm.pr_auc / (P / n)).toFixed(1)}×</div><div class="k">PR-AUC above the base rate (${pct(P / n)} stop filing). The rule an analyst would write: ${(res.rule.pr_auc / (P / n)).toFixed(1)}×.</div></div>`;
-    confusion(scores.lightgbm, y);
+      <div class="card"><div class="v">${Math.round(top100)} of 100</div><div class="k">of the boosting model’s riskiest 100 here really stopped filing. Picking 100 at random finds about ${Math.round(P / n * 100)}.</div></div>
+      <div class="card"><div class="v">${pct(res.boosting.recall_top10pct, 0)}</div><div class="k">of all the companies that stopped are in its riskiest 10%. A random 10% holds 10%.</div></div>
+      <div class="card"><div class="v">${(res.boosting.pr_auc / (P / n)).toFixed(1)}×</div><div class="k">PR-AUC above the base rate (${pct(P / n)} stop filing). The rule an analyst would write: ${(res.rule.pr_auc / (P / n)).toFixed(1)}×.</div></div>`;
+    confusion(scores.boosting, y);
     // Table
     const cols = [["pr_auc", "PR-AUC", 3], ["roc_auc", "ROC-AUC", 3], ["recall_top10pct", "Recall, riskiest 10%", 1], ["precision_top1pct", "Precision, riskiest 1%", 1]];
     const fmt = (v, d, k) => (k === "pr_auc" || k === "roc_auc" ? v.toFixed(d) : pct(v, d));
     const bestOf = (src, k) => Math.max(...MODELS.map((m) => src[m.key][k]));
-    let h = `<thead><tr><th rowspan="2">Model</th><th class="grp" colspan="4">This page · ${n.toLocaleString("en-US")} test companies, scored in your browser</th><th class="grp" colspan="4">Training run · all ${T.lightgbm.companies.toLocaleString("en-US")} of ${model.metrics.years.test}</th></tr><tr>`;
+    let h = `<thead><tr><th rowspan="2">Model</th><th class="grp" colspan="4">This page · ${n.toLocaleString("en-US")} test companies, scored in your browser</th><th class="grp" colspan="4">Training run · all ${T.boosting.companies.toLocaleString("en-US")} of ${model.metrics.years.test}</th></tr><tr>`;
     h += cols.map(([, l], i) => `<th${i === 0 ? ' class="l"' : ""}>${l}</th>`).join("") + cols.map(([, l], i) => `<th${i === 0 ? ' class="l"' : ""}>${l}</th>`).join("") + "</tr></thead><tbody>";
     for (const m of MODELS) {
       h += `<tr><td><span class="swatch" style="background:${m.color}"></span>${m.name}</td>`;
@@ -636,7 +638,7 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
     }
     $("metrics").innerHTML = h + "</tbody>";
     drawPR(scores, y, P / n);
-    drawCal(scores.lightgbm, y);
+    drawCal(scores.boosting, y);
   }
 
   function confusion(s, y) {
@@ -720,14 +722,14 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
       <div class="card"><div class="k">Train · ${Y.train[0]}–${Y.train[Y.train.length - 1]}</div><div class="v">${(R.train / 1e6).toFixed(2)}M</div>
         <p>company-years. Label: active in year t (turnover or staff) and no balance sheet in t+1 <b>and</b> t+2. One missing year alone was noisy: 23–42% of those companies filed again later.</p></div>
       <div class="card"><div class="k">Tune · ${Y.validation}</div><div class="v">${(R.validation / 1e3).toFixed(0)}k</div>
-        <p>picks the settings below, stops adding trees when the score stops improving (${Mx.params.lightgbm.trees} trees), and fixes the F1 threshold.</p></div>
+        <p>picks the settings below, stops adding trees when the score stops improving (${Mx.params.boosting.trees} trees), and fixes the F1 threshold.</p></div>
       <div class="card"><div class="k">Test · ${Y.test}, used once</div><div class="v">${(R.test / 1e3).toFixed(0)}k</div>
-        <p>LightGBM beats logistic regression by ${BI.lightgbm_minus_logistic_pr_auc_90ci[0].toFixed(3)}–${BI.lightgbm_minus_logistic_pr_auc_90ci[1].toFixed(3)} PR-AUC (90% bootstrap interval), and both beat the rule.</p></div>`;
-    const chosenL = Mx.params.lightgbm, chosenR = Mx.params.logistic;
-    let t = `<thead><tr><th>LightGBM · leaves</th><th>min. companies per leaf</th><th>trees</th><th>PR-AUC on ${Y.validation}</th></tr></thead><tbody>`;
-    for (const r of Mx.tuning.lightgbm) {
-      const ch = r.num_leaves === chosenL.num_leaves && r.min_child_samples === chosenL.min_child_samples;
-      t += `<tr${ch ? ' class="chosen"' : ""}><td class="num">${r.num_leaves}${ch ? " ✓" : ""}</td><td class="num">${r.min_child_samples}</td><td class="num">${r.trees}</td><td class="num">${r.val_pr_auc.toFixed(4)}</td></tr>`;
+        <p>Gradient boosting beats logistic regression by ${BI.boosting_minus_logistic_pr_auc_90ci[0].toFixed(3)}–${BI.boosting_minus_logistic_pr_auc_90ci[1].toFixed(3)} PR-AUC (90% bootstrap interval), and both beat the rule.</p></div>`;
+    const chosenL = Mx.params.boosting, chosenR = Mx.params.logistic;
+    let t = `<thead><tr><th>Boosting · leaves</th><th>min. companies per leaf</th><th>trees</th><th>PR-AUC on ${Y.validation}</th></tr></thead><tbody>`;
+    for (const r of Mx.tuning.boosting) {
+      const ch = r.max_leaf_nodes === chosenL.max_leaf_nodes && r.min_samples_leaf === chosenL.min_samples_leaf;
+      t += `<tr${ch ? ' class="chosen"' : ""}><td class="num">${r.max_leaf_nodes}${ch ? " ✓" : ""}</td><td class="num">${r.min_samples_leaf}</td><td class="num">${r.trees}</td><td class="num">${r.val_pr_auc.toFixed(4)}</td></tr>`;
     }
     $("tune-lgbm").innerHTML = t + "</tbody>";
     t = `<thead><tr><th>Logistic · penalty</th><th>class weights</th><th>PR-AUC on ${Y.validation}</th></tr></thead><tbody>`;
@@ -746,14 +748,14 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
   async function selfCheck() {
     const n = rows.length, y = [], L = [], R = [], U = [];
     let dExact = 0, dRaw = 0, dLR = 0;
-    const trees = model.lightgbm.trees.length;
+    const trees = model.boosting.trees.length;
     for (let i = 0; i < n; i++) {
       const r = rows[i];
       const a = M.predictFeatures(model, r.py.features), b = M.predict(model, r.company);
-      dExact = Math.max(dExact, Math.abs(a.lightgbm - r.py.lightgbm));
-      dRaw = Math.max(dRaw, Math.abs(b.lightgbm - r.py.lightgbm));
+      dExact = Math.max(dExact, Math.abs(a.boosting - r.py.boosting));
+      dRaw = Math.max(dRaw, Math.abs(b.boosting - r.py.boosting));
       dLR = Math.max(dLR, Math.abs(b.logistic - r.py.logistic));
-      y.push(r.y); L.push(b.lightgbm); R.push(b.logistic); U.push(b.rule);
+      y.push(r.y); L.push(b.boosting); R.push(b.logistic); U.push(b.rule);
       if (i % 500 === 499) {
         setCheck([["run", `Scoring the test companies in your browser: <b class="num">${(i + 1).toLocaleString("en-US")}</b> of ${n.toLocaleString("en-US")}…`]]);
         await tick();
@@ -762,20 +764,20 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
     pctSorted = L.slice().sort((a, b) => a - b);
     topIndex = L.map((v, i) => i).sort((a, b) => L[b] - L[a]).slice(0, 25);
     $("pick-top").disabled = false;
-    evidence({ lightgbm: L, logistic: R, rule: U }, y);
+    evidence({ boosting: L, logistic: R, rule: U }, y);
     let dShap = 0, add = 0;
-    const k = Math.min(60, sample.py_contrib.length);
+    const k = Math.min(300, sample.py_shap.length);
     for (let i = 0; i < k; i++) {
-      const pc = sample.py_contrib[i], p = M.predictFeatures(model, rows[i].py.features), s = M.shap(model, p.x);
+      const pc = sample.py_shap[i], p = M.predictFeatures(model, rows[i].py.features), s = M.shap(model, p.x);
       s.phi.forEach((v, j) => { dShap = Math.max(dShap, Math.abs(v - pc[j])); });
-      dShap = Math.max(dShap, Math.abs(s.base - pc[pc.length - 1]));
+      dShap = Math.max(dShap, Math.abs(s.base - sample.py_shap_base));
       add = Math.max(add, Math.abs(s.phi.reduce((a, b) => a + b, 0) + s.base - p.raw));
       if (i % 10 === 9) await tick();
     }
     const ok = (d, tol) => (d <= tol ? "ok" : "bad"), e = (d) => d.toExponential(0).replace("e-", "e−");
     setCheck([
       [ok(Math.max(dRaw, dLR), 1e-9), `<b>Same predictions as Python</b> on all ${n.toLocaleString("en-US")} companies: ${trees} trees and the logistic regression, rebuilt from the raw balance sheets (largest gap ${e(Math.max(dRaw, dLR))})`],
-      [ok(dShap, 1e-6), `<b>Same explanations</b> as LightGBM’s own TreeSHAP (gap ${e(dShap)}; they sum to the score within ${e(add)})`],
+      [ok(dShap, 1e-6), `<b>Same explanations</b> as the shap library’s TreeExplainer on ${k} companies (gap ${e(dShap)}; they sum to the score within ${e(add)})`],
     ]);
   }
 
@@ -790,16 +792,16 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
       return;
     }
     rows = sample.rows.map((r) => M.fromRow(model, r));
-    FLAG = model.metrics.test.lightgbm.f1_val_threshold.threshold;
-    pool = rows.map((r) => ({ score: r.py.lightgbm, y: r.y }));
+    FLAG = model.metrics.test.boosting.f1_val_threshold.threshold;
+    pool = rows.map((r) => ({ score: r.py.boosting, y: r.y }));
     $("app").hidden = false;
     buildForm();
     training();
     // Start on an ordinary trading company that stopped, with a clear warning.
-    const t0 = rows.findIndex((r) => r.y === 1 && r.py.lightgbm > 0.15 && r.py.lightgbm < 0.5 && r.company.prev
+    const t0 = rows.findIndex((r) => r.y === 1 && r.py.boosting > 0.15 && r.py.boosting < 0.5 && r.company.prev
       && r.company.t.turnover > 200000 && r.company.t.employees >= 2 && r.company.prev.turnover > 0);
     let first = t0;
-    pctSorted = rows.map((r) => r.py.lightgbm).sort((a, b) => a - b);
+    pctSorted = rows.map((r) => r.py.boosting).sort((a, b) => a - b);
     load(first < 0 ? 0 : first);
     await tick();
     await selfCheck();

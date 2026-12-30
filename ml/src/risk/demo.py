@@ -1,7 +1,8 @@
 """
 Exports what the live demo page (demo/index.html) needs to run the models in a browser:
 
-  demo/model.json   the LightGBM trees, the logistic regression's numbers, the test metrics
+  demo/model.json   the gradient-boosting trees (scikit-learn) and the industry rate table, the
+                    logistic regression's numbers, the test metrics
   demo/sample.json  a random sample of the 2023 test year: the raw balance-sheet lines the
                     features are built from (no CUI, no name), the outcome, and Python's own
                     predictions, so the page can show its results match Python's
@@ -9,9 +10,9 @@ Exports what the live demo page (demo/index.html) needs to run the models in a b
     python -m risk.demo [--n 10000]      (after risk.train)
 
 The page rebuilds the features from the raw lines in JavaScript and walks the trees itself,
-so the page checks two things: the trees on Python's own feature values give Python's
-predictions exactly, and its features from the raw lines agree with Python's (to ~1e-12:
-numpy's log1p and the browser's can differ in the last bit).
+so the page checks three things: the trees on Python's own feature values give Python's
+predictions, its features from the raw lines agree with Python's, and its TreeSHAP agrees with
+the shap library's TreeExplainer (sample.json carries shap's values for every sampled company).
 """
 from __future__ import annotations
 
@@ -19,10 +20,10 @@ import argparse
 import json
 
 import joblib
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from risk import models
 from risk.data import load
 from risk.features import FEATURES, NUMERIC
 from risk.paths import DATA, ML, REPORTS
@@ -32,42 +33,34 @@ OUT = ML / "demo"
 LINES_T = ["turnover", "total_revenue", "total_expenses", "net", "fixed_assets", "current_assets", "inventories",
            "receivables", "cash", "debts", "equity", "paid_capital", "employees"]
 LINES_PREV = ["turnover", "net", "equity", "employees"]
-MISSING = {"None": 0, "Zero": 1, "NaN": 2}
 
 
 def sig(x: float, digits: int = 10) -> float:
     return float(f"{x:.{digits}g}")
 
 
-def export_trees(booster: lgb.Booster) -> dict:
-    """Each tree as flat arrays: node i is a split when feat[i] >= 0, else a leaf."""
-    dump = booster.dump_model()
-    cats = dump["pandas_categorical"][0]
+def export_boosting(b: models.Boosting) -> dict:
+    """
+    Each tree as flat arrays (node 0 is the root): f feature index (-1 for a leaf), t threshold
+    (value <= t goes left), d 1 when a missing value goes left, l/r children, v value (leaves:
+    already scaled by the learning rate), n training companies in the node (TreeSHAP's cover).
+    Raw score = baseline + the sum of one leaf per tree. Floats are written in full (repr).
+    """
+    m = b.model
+    big = float(np.finfo(np.float64).max)  # a split on "missing or not" has threshold inf
     trees = []
-    for info in dump["tree_info"]:
-        feat, thr, cat, dleft, miss, left, right, value, count = [], [], [], [], [], [], [], [], []
-
-        def add(n: dict) -> int:
-            i = len(feat)
-            for a in (feat, thr, cat, dleft, miss, left, right, value, count):
-                a.append(None)
-            if "split_feature" not in n:
-                feat[i], value[i], count[i] = -1, sig(n["leaf_value"], 12), int(n.get("leaf_count", 0))
-                thr[i] = cat[i] = dleft[i] = miss[i] = left[i] = right[i] = 0
-                return i
-            feat[i], dleft[i], miss[i] = n["split_feature"], int(n["default_left"]), MISSING[n["missing_type"]]
-            value[i], count[i] = sig(n["internal_value"], 12), int(n["internal_count"])
-            if n["decision_type"] == "==":
-                thr[i], cat[i] = [int(c) for c in str(n["threshold"]).split("||")], 1
-            else:
-                thr[i], cat[i] = n["threshold"], 0
-            left[i] = add(n["left_child"])
-            right[i] = add(n["right_child"])
-            return i
-
-        add(info["tree_structure"])
-        trees.append(dict(f=feat, t=thr, c=cat, d=dleft, m=miss, l=left, r=right, v=value, n=count))
-    return {"features": dump["feature_names"], "caen2": cats, "trees": trees}
+    for (pred,) in m._predictors:
+        nd = pred.nodes
+        leaf = nd["is_leaf"].astype(bool)
+        trees.append(dict(
+            f=np.where(leaf, -1, nd["feature_idx"]).astype(int).tolist(),
+            t=[0.0 if lf else min(float(x), big) for x, lf in zip(nd["num_threshold"], leaf)],
+            d=nd["missing_go_to_left"].astype(int).tolist(),
+            l=nd["left"].astype(int).tolist(), r=nd["right"].astype(int).tolist(),
+            v=[float(x) for x in nd["value"]], n=nd["count"].astype(int).tolist(),
+        ))
+    return {"features": list(b.matrix(pd.DataFrame(columns=FEATURES)).columns), "baseline": float(np.ravel(m._baseline_prediction)[0]),
+            "rates": b.rates, "prior": b.prior, "params": b.params, "trees": trees}
 
 
 def export_logistic(model) -> dict:
@@ -109,7 +102,7 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=10000, help="test companies in the sample")
     args = ap.parse_args()
 
-    booster = lgb.Booster(model_file=str(DATA / "models" / "lightgbm.txt"))
+    gb = joblib.load(DATA / "models" / "boosting.joblib")
     logistic = joblib.load(DATA / "models" / "logistic.joblib")
     metrics = json.loads((REPORTS / "metrics.json").read_text(encoding="utf-8"))
 
@@ -129,9 +122,9 @@ def main() -> None:
     form = cur.form.reindex(s.cui).fillna("").to_numpy()
     caen2 = cur.caen.reindex(s.cui).str[:2].fillna("00").to_numpy()
 
-    lgbm_p = booster.predict(s[FEATURES])
+    gb_p = models.predict(gb, s)
     lr_p = logistic.predict_proba(s[FEATURES])[:, 1]
-    contrib = booster.predict(s[FEATURES].iloc[:200], pred_contrib=True)
+    shap_v, shap_base = models.shap_values(gb, s)
 
     feats = s[NUMERIC].to_numpy(float)
     rows = []
@@ -140,7 +133,7 @@ def main() -> None:
             int(s.y.iat[i]), str(caen2[i]), str(form[i]), int(t2[i]),
             [sig(x) for x in t.iloc[i].to_numpy(float)],
             [sig(x) for x in p.iloc[i].to_numpy(float)] if had_prev[i] else None,
-            sig(float(lgbm_p[i]), 12), sig(float(lr_p[i]), 12),
+            float(gb_p[i]), sig(float(lr_p[i]), 12),
             # Python's own feature values, exact (repr), so the trees can be checked on the same inputs.
             [None if (isinstance(v, float) and np.isnan(v)) else (int(v) if float(v).is_integer() else float(v))
              for v in feats[i]] + [str(s.caen2.iat[i])],
@@ -148,7 +141,7 @@ def main() -> None:
 
     OUT.mkdir(exist_ok=True)
     model = {
-        "lightgbm": export_trees(booster),
+        "boosting": export_boosting(gb),
         "logistic": export_logistic(logistic),
         "metrics": metrics,
         "test_year": test_year,
@@ -158,16 +151,17 @@ def main() -> None:
     (OUT / "model.json").write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
     sample = {
         "test_year": test_year,
-        "fields": ["y", "caen2", "form", "filed_t2", "t", "prev", "py_lgbm", "py_logistic", "py_features"],
+        "fields": ["y", "caen2", "form", "filed_t2", "t", "prev", "py_boosting", "py_logistic", "py_features"],
         "rows": rows,
-        # TreeSHAP from LightGBM for the first 200 rows, to check the page's own TreeSHAP.
-        "py_contrib": [[sig(float(x), 10) for x in r] for r in contrib],
+        # shap's TreeExplainer for every row (log-odds, in FEATURES order), and its expected value.
+        "py_shap_base": shap_base,
+        "py_shap": [[sig(float(x), 9) for x in r] for r in shap_v],
     }
     (OUT / "sample.json").write_text(json.dumps(sample, separators=(",", ":")), encoding="utf-8")
     for f in ("model.json", "sample.json"):
         print(f"{OUT / f}: {(OUT / f).stat().st_size / 1e6:.1f} MB")
     print(f"{len(s)} test companies of {test_year}, {int(s.y.sum())} stopped filing; "
-          f"{len(model['lightgbm']['trees'])} trees")
+          f"{len(model['boosting']['trees'])} trees")
 
 
 if __name__ == "__main__":

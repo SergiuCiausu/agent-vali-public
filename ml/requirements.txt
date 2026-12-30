@@ -2,7 +2,7 @@
 pandas==3.1.2
 numpy==2.5.5
 scikit-learn==1.10.0
-lightgbm==4.7.0
+shap==0.54.1        # explanations (TreeExplainer); training and scoring work without it
 pyarrow==27.0.0
 matplotlib==3.11.2
 joblib

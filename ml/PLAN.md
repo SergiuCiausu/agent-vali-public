@@ -7,8 +7,9 @@ answer at scale, and that matters to any business selling to companies on credit
 energy supplier billing B2B customers, for one).
 
 **Status, 29 Dec 2026:** steps 1–5 done and in this folder, results in [README.md](README.md).
-The AWS code (step 6) and the Airflow DAG (step 7) are written and tested locally; they run
-on AWS once the account exists. Step 8 (screenshots, video) comes after.
+The AWS deploy (section 8: stack, training, registry, batch scoring) and the Airflow DAG are
+written and tested locally, the SageMaker scripts in a container with the image's exact
+versions; they run on AWS step by step, each with the owner's go-ahead.
 
 ## 1. Data
 
@@ -58,7 +59,7 @@ halved), form (full or abridged), CAEN division.
 | Random | the floor |
 | Hand-written rule | points for warning signs, as an analyst would check |
 | Logistic regression | scikit-learn, imputed + standardised + one-hot industry; penalty × class weight tuned |
-| LightGBM | native industry category; leaves × min child samples tuned, early stopping |
+| Gradient boosting | scikit-learn `HistGradientBoostingClassifier`; the industry as its smoothed training-years closure rate; leaves × min samples per leaf tuned, trees chosen on the validation year. Replaced LightGBM (Dec 2026): same test scores, and it runs in SageMaker's stock container |
 
 ## 7. Evaluation
 
@@ -67,29 +68,30 @@ riskiest 1%, F1 at a threshold picked on validation and at the top k, Brier scor
 reliability chart, paired bootstrap 90% intervals, results by company size, SHAP vs
 coefficients.
 
-## 8. AWS, Stage 1
+## 8. AWS
 
 | Step | What | Status |
 |---|---|---|
-| 1 | Account: budgets at $10 / $25, MFA, Identity Center user, eu-central-1 | owner |
-| 2 | S3: `raw/`, `bronze/year=…/`, `gold/`, `models/` (`python -m risk.aws upload`) | code ready |
-| 3 | Glue catalog + Athena: [`sql/`](sql) (partition projection, four queries) | code ready |
-| 4 | SageMaker training job, scikit-learn container + LightGBM ([`sagemaker/`](sagemaker)) | tested locally in a Python 3.10 / scikit-learn 1.4 container |
-| 5 | Model Registry group `ro-company-risk`, metrics attached, manual approval | code ready |
-| 6 | Airflow DAG in Docker ([`airflow/`](airflow)) | image builds, DAG loads; the AWS half skips until configured |
+| 1 | Account: budget, MFA, region eu-north-1, CLI via `aws login` | done |
+| 2 | Stack [`cloud/stack.yaml`](cloud/stack.yaml): bucket, Glue database, Athena workgroup, Model Registry group, SageMaker role | cfn-lint clean, AWS template check passes |
+| 3 | S3: `bronze/year=…/`, `gold/`, `score/year=…/` (`risk.aws upload`) | code ready |
+| 4 | Athena: [`sql/`](sql) tables (partition projection) and analysis queries (`risk.aws athena`) | code ready |
+| 5 | SageMaker training job, stock scikit-learn 1.2-1 image ([`sagemaker/train_entry.py`](sagemaker/train_entry.py)) | runs in a Python 3.9 / pandas 1.1.3 / scikit-learn 1.2.1 container |
+| 6 | Model Registry: a version per job with its test metrics, manual approval (`register`, `approve`) | code ready |
+| 7 | Batch Transform: the newest approved version scores every active company of the newest year ([`sagemaker/serve.py`](sagemaker/serve.py)), scores as an Athena table (`score`) | serve.py tested in the same container |
+| 8 | Airflow DAG in Docker ([`airflow/`](airflow)) | upload → athena, train → register, score; the AWS half skips without credentials |
 
-Cost: a few dollars inside the free credits. The SageMaker training image is looked up with
-the SageMaker SDK (or set in `RISK_TRAINING_IMAGE`) rather than hard-coded: check the current
-scikit-learn image before the first job.
+Cost: well under $1 a run inside the free credits; no endpoint, nothing runs between jobs.
+Guide: [`cloud/README.md`](cloud/README.md).
 
 ## 9. Order
 
 1. ~~Download 2016–2025, bronze parquet~~
 2. ~~Label, late-filer measurement, ANAF check~~
 3. ~~Features and tests (leakage test included)~~
-4. ~~Baselines, logistic regression, LightGBM, tuning~~
+4. ~~Baselines, logistic regression, gradient boosting, tuning~~
 5. ~~Evaluation, charts, README~~
-6. AWS steps 1–5 (needs the account)
+6. AWS deploy (section 8): code and container tests done; runs on the account step by step
 7. Airflow DAG end to end against AWS
 8. Screenshots with account IDs hidden, a 3-minute video, CV lines
 

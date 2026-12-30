@@ -4,7 +4,9 @@ Bronze → gold: features and labels for every year t that has t+1 and t+2 (the 
 
     python -m risk.gold
 
-Writes data/gold/dataset.parquet and reports/labels.json.
+Writes data/gold/dataset.parquet, reports/labels.json, and data/score/year=<newest>/features.csv:
+the newest year's active companies with their features and no label, for the deployed model
+to score (SageMaker Batch Transform reads it: no header, columns cui + FEATURES).
 """
 from __future__ import annotations
 
@@ -12,9 +14,9 @@ import json
 import sys
 
 from risk import data
-from risk.features import build_dataset
+from risk.features import FEATURES, build_dataset, scoring_rows
 from risk.labels import label_report
-from risk.paths import GOLD, REPORTS
+from risk.paths import GOLD, REPORTS, SCORE
 
 
 def main() -> None:
@@ -30,6 +32,13 @@ def main() -> None:
     GOLD.mkdir(parents=True, exist_ok=True)
     ds.to_parquet(GOLD / "dataset.parquet", index=False)
     print(f"\n{len(ds):,} rows ({', '.join(map(str, label_years))}) -> {GOLD / 'dataset.parquet'}")
+
+    newest = int(years[-1])
+    sc = scoring_rows(filings, newest)
+    out = SCORE / f"year={newest}"
+    out.mkdir(parents=True, exist_ok=True)
+    sc[["cui"] + FEATURES].to_csv(out / "features.csv", header=False, index=False, float_format="%.17g")
+    print(f"{len(sc):,} active companies of {newest} to score -> {out / 'features.csv'}")
 
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / "labels.json").write_text(json.dumps({

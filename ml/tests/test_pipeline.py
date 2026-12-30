@@ -127,9 +127,67 @@ def test_models_fit_and_rank(filings):
     ds = build_dataset(pd.DataFrame(rows), [2021, 2022, 2023])
     train, val = ds[ds.year < 2023], ds[ds.year == 2023]
     lr = models.logistic(1.0, None).fit(train, train.y)
-    gb = models.fit_lightgbm(models.lightgbm(num_leaves=7, min_child_samples=10, n_estimators=50), train, val)
+    gb = models.fit_boosting(train, val, max_leaf_nodes=7, min_samples_leaf=10)
     for m in (lr, gb):
         p = models.predict(m, val)
         assert p.shape == (len(val),) and ((p >= 0) & (p <= 1)).all()
     assert models.rule_score(val).shape == (len(val),)
     assert set(models.logistic_coefficients(lr).index) >= {"num__equity_negative"}
+
+
+def test_boosting_industry_rates_and_fixed_trees():
+    """Industry rate is smoothed toward the overall rate; an unseen division gets the overall rate;
+    max_iter gives exactly that many trees (the SageMaker path, no validation set)."""
+    rng = np.random.default_rng(4)
+    n = 3000
+    d = pd.DataFrame({k: rng.normal(size=n) for k in FEATURES if k != "caen2"})
+    d["caen2"] = np.where(np.arange(n) < 2000, "47", "41")
+    d["y"] = ((d.caen2 == "41") & (rng.random(n) < 0.5)).astype(int)
+    rates, prior = models.industry_rates(d)
+    assert rates["47"] < prior < rates["41"] < d[d.caen2 == "41"].y.mean()
+    b = models.fit_boosting(d, max_iter=7, max_leaf_nodes=7, min_samples_leaf=20)
+    assert b.trees == 7
+    x = b.matrix(d.assign(caen2="99").head(3))
+    assert (x.caen2 == prior).all() and list(x.columns) == FEATURES
+
+
+def test_boosting_shap_adds_up():
+    """shap's TreeExplainer on the boosting model: values + expected value = the raw score."""
+    pytest.importorskip("shap")
+    rng = np.random.default_rng(5)
+    n = 2000
+    d = pd.DataFrame({k: rng.normal(size=n) for k in FEATURES if k != "caen2"})
+    d.loc[::9, "margin"] = np.nan
+    d["caen2"] = rng.choice(["10", "41", "47"], n)
+    d["y"] = ((d.margin.fillna(0) + d.slog_cash) > 1).astype(int)
+    b = models.fit_boosting(d, max_iter=20, max_leaf_nodes=7, min_samples_leaf=20)
+    v, base = models.shap_values(b, d.head(50))
+    raw = b.model._raw_predict(b.matrix(d.head(50)).to_numpy())[:, 0]
+    assert np.abs(v.sum(1) + base - raw).max() < 1e-9
+
+
+def test_serve_round_trip(tmp_path):
+    """sagemaker/serve.py on CSV written the way risk.gold writes the scoring file gives models.predict."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sagemaker"))
+    import joblib
+    import serve
+
+    rng = np.random.default_rng(6)
+    n = 500
+    d = pd.DataFrame({k: rng.normal(size=n) for k in FEATURES if k != "caen2"})
+    d.loc[::4, "turnover_change"] = np.nan
+    d["caen2"] = rng.choice(["01", "47", "99"], n)
+    d["y"] = ((d.slog_cash + d.turnover_change.fillna(0)) > 1).astype(int)
+    d.insert(0, "cui", [str(100 + i) for i in range(n)])
+    b = models.fit_boosting(d, max_iter=15, max_leaf_nodes=7, min_samples_leaf=20)
+    joblib.dump(b, tmp_path / "model.joblib")
+
+    body = d[["cui"] + FEATURES].to_csv(header=False, index=False, float_format="%.17g").encode()
+    m = serve.model_fn(str(tmp_path))
+    text, ctype = serve.output_fn(serve.predict_fn(serve.input_fn(body, "text/csv"), m), "text/csv")
+    got = pd.read_csv(pd.io.common.StringIO(text), header=None, names=["cui", "p"], dtype={"cui": str})
+    assert ctype == "text/csv" and list(got.cui) == list(d.cui)
+    assert np.abs(got.p.to_numpy() - models.predict(b, d)).max() < 1e-6  # output keeps 6 decimals

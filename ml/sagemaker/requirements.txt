@@ -1,4 +1,3 @@
 # Installed by SageMaker's scikit-learn container before train_entry.py runs.
-# pandas, numpy and scikit-learn come with the container.
-lightgbm>=4.3,<5
+# pandas, numpy, scikit-learn and joblib come with the container; parquet needs pyarrow.
 pyarrow>=14

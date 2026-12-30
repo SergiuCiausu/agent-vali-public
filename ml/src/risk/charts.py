@@ -11,8 +11,8 @@ from sklearn.metrics import precision_recall_curve  # noqa: E402
 
 from risk.paths import REPORTS  # noqa: E402
 
-COLORS = {"lightgbm": "#2a6f97", "logistic": "#c8553d", "rule": "#7a7a7a", "random": "#bbbbbb"}
-LABELS = {"lightgbm": "LightGBM", "logistic": "Logistic regression", "rule": "Hand-written rule", "random": "Random"}
+COLORS = {"boosting": "#2a6f97", "logistic": "#c8553d", "rule": "#7a7a7a", "random": "#bbbbbb"}
+LABELS = {"boosting": "Gradient boosting", "logistic": "Logistic regression", "rule": "Hand-written rule", "random": "Random"}
 
 
 def _style(ax, title: str) -> None:
@@ -23,7 +23,7 @@ def _style(ax, title: str) -> None:
 
 def pr_curves(y: np.ndarray, s: dict[str, np.ndarray], results: dict) -> None:
     fig, ax = plt.subplots(figsize=(6.4, 4.4), dpi=150)
-    for name in ("lightgbm", "logistic", "rule"):
+    for name in ("boosting", "logistic", "rule"):
         p, r, _ = precision_recall_curve(y, s[name])
         ax.plot(r, p, color=COLORS[name], lw=1.8, label=f"{LABELS[name]} (PR-AUC {results['test'][name]['pr_auc']:.3f})")
     ax.axhline(y.mean(), color=COLORS["random"], ls="--", lw=1, label=f"Random ({y.mean():.3f})")
@@ -38,7 +38,7 @@ def pr_curves(y: np.ndarray, s: dict[str, np.ndarray], results: dict) -> None:
 def calibration(results: dict) -> None:
     fig, ax = plt.subplots(figsize=(4.8, 4.4), dpi=150)
     top = 0
-    for name in ("logistic", "lightgbm"):
+    for name in ("logistic", "boosting"):
         rel = pd.DataFrame(results["reliability"][name])
         ax.plot(rel.predicted, rel.observed, "o-", color=COLORS[name], ms=4, label=f"{LABELS[name]} (Brier {results['test'][name]['brier']:.4f})")
         top = max(top, rel.predicted.max(), rel.observed.max())
@@ -54,9 +54,9 @@ def calibration(results: dict) -> None:
 def drivers(shap: pd.Series, coef: pd.Series) -> None:
     fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.8), dpi=150)
     s = shap.head(12)[::-1]
-    a.barh(s.index, s.values, color=COLORS["lightgbm"])
+    a.barh(s.index, s.values, color=COLORS["boosting"])
     a.set_xlabel("mean |SHAP| (log-odds)")
-    _style(a, "LightGBM: what moves the score")
+    _style(a, "Gradient boosting: what moves the score")
     c = coef[~coef.index.str.startswith("cat__")].head(12)[::-1]
     names = [i.replace("num__", "").replace("missingindicator_", "missing: ") for i in c.index]
     b.barh(names, c.values, color=[COLORS["logistic"] if v > 0 else "#6c9a8b" for v in c.values])

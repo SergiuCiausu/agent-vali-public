@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from risk.labels import label_year
+from risk.labels import is_active, label_year
 
 NUMERIC = [
     # size
@@ -100,3 +100,15 @@ def build_dataset(filings: pd.DataFrame, years: list[int]) -> pd.DataFrame:
     ds = pd.concat(out, ignore_index=True)
     ds["caen2"] = ds.caen2.astype("category")
     return ds
+
+
+def scoring_rows(filings: pd.DataFrame, year: int) -> pd.DataFrame:
+    """
+    Features for every active company of `year`, without a label: what the deployed model scores.
+    The same rows build_dataset would make for `year`, before its future is known.
+    """
+    by_year = {y: g for y, g in filings.groupby("year")}
+    t = by_year[year]
+    active = t.loc[is_active(t), ["cui"]]
+    feats = year_features(t, by_year.get(year - 1), by_year.get(year - 2))
+    return active.merge(feats, on="cui", how="left").assign(year=year)

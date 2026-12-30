@@ -17,17 +17,18 @@ services:
       AIRFLOW__CORE__DAGS_FOLDER: /opt/ml/airflow/dags
       RISK_DATA: /data
       RISK_REPORTS: /data/reports
-      # AWS: leave RISK_BUCKET empty to run only the local half of the DAG.
-      RISK_BUCKET: ${RISK_BUCKET:-}
-      RISK_SAGEMAKER_ROLE: ${RISK_SAGEMAKER_ROLE:-}
-      RISK_TRAINING_IMAGE: ${RISK_TRAINING_IMAGE:-}
-      AWS_REGION: ${AWS_REGION:-eu-central-1}
-      AWS_PROFILE: ${AWS_PROFILE:-}
+      # AWS: the temporary credentials of your `aws login`, passed in from the shell that runs
+      # `docker compose up` (ml/cloud/README.md):
+      #   aws configure export-credentials --profile sds --format powershell | Invoke-Expression
+      # Without them the DAG runs only the local half. They last about an hour; export again after.
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      AWS_REGION: ${AWS_REGION:-eu-north-1}
+      RISK_STACK: ${RISK_STACK:-ro-company-risk}
     volumes:
       - ..:/opt/ml:ro
       - ../data:/data
-      # Your AWS CLI login (SSO cache), read-only; nothing is copied into the image.
-      - ${USERPROFILE:-~}/.aws:/home/airflow/.aws:ro
       - airflow-home:/opt/airflow
     mem_limit: 8g
 volumes:

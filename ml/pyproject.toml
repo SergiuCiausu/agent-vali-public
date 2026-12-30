@@ -1,7 +1,7 @@
 [project]
 name = "ro-company-risk"
 version = "0.1.0"
-description = "Which Romanian companies stop filing their balance sheet next year? Public data, logistic regression vs LightGBM, on AWS."
+description = "Which Romanian companies stop filing their balance sheet next year? Public data, logistic regression vs gradient boosting (scikit-learn), on AWS."
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]

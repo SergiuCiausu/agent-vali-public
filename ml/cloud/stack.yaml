@@ -1,0 +1,136 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  ro-company-risk: the closure model on AWS. One S3 bucket (bronze/, gold/, score/, code/, models/,
+  scores/), a Glue database for the Athena tables (ml/sql), an Athena workgroup with a per-query
+  scan cap, a SageMaker role for training and Batch Transform, and the Model Registry group the
+  trained models are versioned in. Nothing here runs on its own or bills by the hour.
+  See ml/cloud/README.md.
+
+Parameters:
+  Prefix:
+    Type: String
+    Default: ro-company-risk
+    AllowedPattern: "[a-z0-9-]{3,24}"
+
+Resources:
+  # ---------- storage ----------
+  DataBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain          # deleting the stack keeps the data; the README's "Tear down" empties and deletes it
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "${Prefix}-${AWS::AccountId}-${AWS::Region}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      LifecycleConfiguration:
+        Rules:
+          - Id: athena-results
+            Status: Enabled
+            Prefix: athena-results/
+            ExpirationInDays: 7
+          - Id: abort-multipart
+            Status: Enabled
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 }
+
+  DataBucketPolicy:               # HTTPS only
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DataBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt DataBucket.Arn, !Sub "${DataBucket.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+
+  # ---------- query ----------
+  Database:
+    Type: AWS::Glue::Database
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseInput:
+        Name: ro_company_risk           # Glue/Athena names: no hyphens. ml/sql uses this name.
+        Description: Filings (bronze), the labelled dataset (gold) and the model's scores, over s3://<bucket>/
+        LocationUri: !Sub "s3://${DataBucket}/"
+
+  AthenaWorkGroup:
+    Type: AWS::Athena::WorkGroup
+    Properties:
+      Name: !Ref Prefix
+      RecursiveDeleteOption: true
+      WorkGroupConfiguration:
+        # Not enforced: the queries' own settings may override the output location (CTAS with
+        # external_location). The scan cap applies to every query in the workgroup regardless.
+        EnforceWorkGroupConfiguration: false
+        PublishCloudWatchMetricsEnabled: false
+        BytesScannedCutoffPerQuery: 1073741824   # 1 GB per query ≈ $0.005; a runaway query is cancelled
+        EngineVersion: { SelectedEngineVersion: "AUTO" }
+        ResultConfiguration:
+          OutputLocation: !Sub "s3://${DataBucket}/athena-results/"
+          EncryptionConfiguration: { EncryptionOption: SSE_S3 }
+
+  # ---------- training, registry, batch scoring ----------
+  ModelGroup:
+    Type: AWS::SageMaker::ModelPackageGroup
+    Properties:
+      ModelPackageGroupName: !Ref Prefix
+      ModelPackageGroupDescription: Romanian companies that stop filing within two years (scikit-learn gradient boosting)
+
+  SageMakerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${Prefix}-sagemaker"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: sagemaker.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: train-and-score
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt DataBucket.Arn
+              - Effect: Allow           # training reads gold/, scoring reads score/, both read the code and the model
+                Action: s3:GetObject
+                Resource:
+                  - !Sub "${DataBucket.Arn}/gold/*"
+                  - !Sub "${DataBucket.Arn}/score/*"
+                  - !Sub "${DataBucket.Arn}/code/*"
+                  - !Sub "${DataBucket.Arn}/models/*"
+              - Effect: Allow           # training writes the model, Batch Transform writes the scores
+                Action: s3:PutObject
+                Resource: [!Sub "${DataBucket.Arn}/models/*", !Sub "${DataBucket.Arn}/scores/*"]
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents, logs:DescribeLogStreams]
+                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/sagemaker/*"
+              - Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: "*"
+                Condition:
+                  StringLike: { "cloudwatch:namespace": ["/aws/sagemaker/TrainingJobs", "/aws/sagemaker/TransformJobs"] }
+              - Effect: Allow           # pull AWS's stock scikit-learn image
+                Action: [ecr:GetAuthorizationToken, ecr:BatchGetImage, ecr:GetDownloadUrlForLayer, ecr:BatchCheckLayerAvailability]
+                Resource: "*"
+
+Outputs:
+  Bucket: { Value: !Ref DataBucket }
+  Database: { Value: !Ref Database }
+  WorkGroup: { Value: !Ref AthenaWorkGroup }
+  ModelGroup: { Value: !Ref Prefix }                  # the group's name (Ref on it gives the ARN)
+  ModelGroupArn: { Value: !GetAtt ModelGroup.ModelPackageGroupArn }
+  SageMakerRoleArn: { Value: !GetAtt SageMakerRole.Arn }
