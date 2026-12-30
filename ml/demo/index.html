@@ -173,6 +173,16 @@ thead th.grp { text-align: center; border-left: 1px solid var(--line); }
 td.l, th.l { border-left: 1px solid var(--line); }
 tbody tr:last-child td { border-bottom: 0; }
 td.num { font-family: var(--font-num); }
+.pyvs { margin-top: 18px; }
+.pyvs summary { cursor: pointer; font-weight: 700; font-size: 14px; padding: 4px 0; }
+.pyvs .note { margin: 6px 0 10px; }
+.pyvs table { min-width: 0; font-size: 12px; }
+.pyvs td.k { white-space: normal; min-width: 120px; }
+.pyvs td, .pyvs th { padding: 5px 7px; }
+.pyvs tr.grp th { text-align: left; background: var(--sunken); font-size: 12px; color: var(--ink); font-weight: 700; }
+.pyvs tr.grp th small { display: block; white-space: normal; font-weight: 500; color: var(--muted); font-family: var(--font-num); }
+.pyvs td.k code { display: block; font-family: var(--font-num); font-size: 11px; color: var(--muted); }
+.pyvs td.same { color: var(--down); } .pyvs td.diff { color: var(--up); }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: 0; }
 .best { font-weight: 600; }
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
@@ -285,6 +295,11 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
             (green). The moves add up exactly to this company’s score.</p>
           <div class="bars" id="bars"></div>
         </div>
+        <details class="pyvs" id="pyvs-box">
+          <summary>Python’s output vs this page, number by number</summary>
+          <p class="note" id="pyvs-note"></p>
+          <div class="table-wrap"><table id="pyvs"></table></div>
+        </details>
       </div>
     </div>
   </section>
@@ -469,6 +484,46 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px
       : r ? `Edited from test company <b class="num">#${sourceRow + 1}</b>.` : "";
     renderVerdict(c, p, s, live ? r : null);
     drawBars(c, p, s);
+    drawPyVs(p, s, live ? r : null);
+  }
+
+  // Python's own numbers for this company (exported by src/risk/demo.py), next to the page's.
+  function drawPyVs(p, s, r) {
+    const num = (v) => {
+      if (typeof v === "string") return esc(v);
+      if (v === undefined || v === null) return "–";
+      if (Number.isNaN(v)) return "NaN";
+      return Number.isInteger(v) ? String(v) : String(Number(v.toPrecision(9)));
+    };
+    const cmp = (a, b) => {
+      if (!r || a === null) return ["", ""];
+      if (a === b || (Number.isNaN(a) && Number.isNaN(b))) return ["same", "identical"];
+      const d = Math.abs(a - b);
+      return d < 1e-9 ? ["same", "Δ " + d.toExponential(1).replace("e-", "e−")] : ["diff", "Δ " + d.toPrecision(3)];
+    };
+    const row = (label, code, a, b) => {
+      const [cls, t] = cmp(a, b);
+      return `<tr><td class="k">${esc(label)}<code>${esc(code)}</code></td><td class="num">${num(a)}</td><td class="num">${num(b)}</td><td class="num ${cls}">${t}</td></tr>`;
+    };
+    const grp = (t, src) => `<tr class="grp"><th colspan="4">${t}<small>${src}</small></th></tr>`;
+    let h = `<thead><tr><th>Line</th><th>Python</th><th>This page</th><th>Difference</th></tr></thead><tbody>`;
+    h += grp("Features", "pandas joins + numpy log1p / clip · src/risk/features.py");
+    for (const k of M.FEATURES) h += row(NAMES[k] || k, k, r ? r.py.features[k] : null, p.features[k]);
+    h += grp("Predictions", "LightGBM booster.predict · scikit-learn predict_proba");
+    h += row("LightGBM", "booster.predict", r ? r.py.lightgbm : null, p.lightgbm);
+    h += row("Logistic regression", "predict_proba[:, 1]", r ? r.py.logistic : null, p.logistic);
+    const pc = r && sourceRow < sample.py_contrib.length ? sample.py_contrib[sourceRow] : null;
+    if (pc || !r) {
+      h += grp("SHAP contributions, log-odds", "LightGBM predict(pred_contrib=True)");
+      h += row("Average company (start)", "expected_value", pc ? pc[pc.length - 1] : null, s.base);
+      M.FEATURES.forEach((k, i) => { h += row(NAMES[k] || k, k, pc ? pc[i] : null, s.phi[i]); });
+    }
+    $("pyvs").innerHTML = h + "</tbody>";
+    $("pyvs-note").innerHTML = !r
+      ? "You edited this company, so Python never saw it: only the page’s numbers are shown. Pick a test company to compare."
+      : `Python built this company’s features with pandas and numpy, then scored them with LightGBM and scikit-learn, before the page was made.
+         The page computed everything again in your browser from the raw balance sheet.`
+        + (pc ? "" : ` Python’s SHAP values were exported for the first ${sample.py_contrib.length} test companies only, so they’re left out here.`);
   }
 
   // The flag line: the F1 threshold picked on the validation year, applied unchanged to the test year.
