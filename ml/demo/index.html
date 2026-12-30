@@ -1,0 +1,674 @@
+<meta charset="utf-8">
+<title>Company Closure Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a working tool first (balance sheet in, risk out), then the evidence it works, then how it was trained. */
+:root {
+  --bg: #f4f6f4;
+  --surface: #ffffff;
+  --sunken: #eceff0;
+  --ink: #14201b;
+  --muted: #5a6761;
+  --faint: #8a958f;
+  --line: #dce2de;
+  --accent: #0d6b57;
+  --accent-soft: #dcefe9;
+  --up: #c4471b;
+  --up-soft: #f8e3da;
+  --down: #2c7a4b;
+  --down-soft: #ddefe3;
+  --m-lgbm: #0d6b57;
+  --m-lr: #4d58c8;
+  --m-rule: #b07416;
+  --m-rand: #9aa39e;
+  --focus: #4d58c8;
+  --font-ui: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1311; --surface: #151d1a; --sunken: #1b2421; --ink: #e5ece8; --muted: #9eaca5; --faint: #6f7d76;
+    --line: #26322d; --accent: #46c29f; --accent-soft: #173a31; --up: #f08a5d; --up-soft: #3a2219;
+    --down: #6fcf97; --down-soft: #18352a; --m-lgbm: #46c29f; --m-lr: #8f98f2; --m-rule: #e2b35c; --m-rand: #66726c;
+    --focus: #8f98f2; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1311; --surface: #151d1a; --sunken: #1b2421; --ink: #e5ece8; --muted: #9eaca5; --faint: #6f7d76;
+  --line: #26322d; --accent: #46c29f; --accent-soft: #173a31; --up: #f08a5d; --up-soft: #3a2219;
+  --down: #6fcf97; --down-soft: #18352a; --m-lgbm: #46c29f; --m-lr: #8f98f2; --m-rule: #e2b35c; --m-rand: #66726c;
+  --focus: #8f98f2; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 68ch; margin-top: 10px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+a { color: var(--accent); }
+
+/* Self-check strip */
+.check { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font-size: 13.5px; }
+.check .item { display: inline-flex; gap: 7px; align-items: baseline; color: var(--muted); }
+.check .item b { color: var(--ink); font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; transform: translateY(-1px); align-self: center; }
+.dot.ok { background: var(--down); } .dot.bad { background: var(--up); }
+.dot.run { background: var(--m-rule); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .dot.run { animation: none; } }
+
+section { margin-top: 44px; }
+.sec-head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.sec-head p { color: var(--muted); max-width: 70ch; }
+
+/* Tool */
+.tool { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .tool { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; min-width: 0; }
+.pickers { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+button { font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 8px; padding: 7px 12px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--sunken); color: var(--ink); }
+button:hover { border-color: var(--faint); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+.source { font-size: 13px; color: var(--muted); margin-bottom: 14px; min-height: 20px; }
+.source b { color: var(--ink); font-weight: 600; }
+
+fieldset { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; display: flex; gap: 10px; align-items: center; width: 100%; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+@media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field label { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+.code { font-family: var(--font-num); font-size: 11px; color: var(--faint); }
+input[type="text"], select { font: inherit; font-family: var(--font-num); font-size: 14px; width: 100%; min-width: 0;
+  padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); }
+select { font-family: var(--font-ui); }
+.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+.field label.toggle { justify-content: flex-start; font-size: 13.5px; color: var(--ink); }
+.toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.dim { opacity: .45; }
+
+/* Result */
+.result { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 900px) { .result { position: static; } }
+.risk { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+.risk .big { font-family: var(--font-num); font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.risk .what { color: var(--muted); max-width: 30ch; }
+.meter { position: relative; height: 10px; border-radius: 5px; background: var(--sunken); margin: 18px 0 6px; overflow: hidden; }
+.meter .fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--up); transition: width .25s ease; }
+.meter-scale { position: relative; height: 30px; font-size: 11.5px; color: var(--muted); }
+.meter-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-num); }
+.meter-scale .base { color: var(--ink); }
+.meter-scale .base::before { content: ""; position: absolute; left: 50%; top: -10px; height: 10px; border-left: 2px solid var(--ink); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+@media (max-width: 480px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+.fact { background: var(--sunken); border-radius: 8px; padding: 9px 11px; min-width: 0; }
+.fact .k { font-size: 12px; color: var(--muted); }
+.fact .v { font-family: var(--font-num); font-size: 18px; font-weight: 600; }
+.fact .s { font-size: 12px; color: var(--muted); }
+.outcome { margin-top: 14px; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.outcome .py { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-family: var(--font-num); }
+.outcome.stopped { background: var(--up-soft); } .outcome.kept { background: var(--down-soft); }
+.outcome.none { background: var(--sunken); color: var(--muted); }
+.why { margin-top: 18px; }
+.why h3 { margin-bottom: 4px; }
+.why .note { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+.bars { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 5px 12px; align-items: center; font-size: 13px; }
+.bars .lab { min-width: 0; overflow-wrap: anywhere; }
+.bars .lab .val { color: var(--muted); font-family: var(--font-num); font-size: 12px; }
+.bar { position: relative; height: 16px; }
+.bar .axis { position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px solid var(--line); }
+.bar .b { position: absolute; top: 2px; height: 12px; border-radius: 3px; }
+.bar .b.up { background: var(--up); left: 50%; } .bar .b.down { background: var(--down); right: 50%; }
+.bars .tot { font-weight: 600; border-top: 1px solid var(--line); padding-top: 5px; }
+
+/* Evidence */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+@media (max-width: 800px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; min-width: 0; }
+.card .v { font-family: var(--font-num); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.card .k { color: var(--muted); font-size: 13.5px; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 640px; }
+th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--sunken); }
+thead th.grp { text-align: center; border-left: 1px solid var(--line); }
+td.l, th.l { border-left: 1px solid var(--line); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--font-num); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: 0; }
+.best { font-weight: 600; }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 800px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; min-width: 0; }
+.chart p { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.chart svg { display: block; width: 100%; height: auto; margin-top: 8px; }
+.chart svg text { fill: var(--muted); font-family: var(--font-num); font-size: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+
+/* Training */
+.timeline { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.years { display: grid; grid-template-columns: 120px repeat(10, minmax(44px, 1fr)); gap: 4px; min-width: 640px; font-size: 12px; }
+.years .h { font-family: var(--font-num); color: var(--muted); text-align: center; }
+.years .rl { color: var(--muted); align-self: center; }
+.years .c { height: 26px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; }
+.c.train { background: var(--accent-soft); color: var(--accent); }
+.c.val { background: var(--m-rule); color: var(--surface); opacity: .85; }
+.c.test { background: var(--up); color: var(--surface); }
+.c.feat { background: var(--sunken); color: var(--muted); font-weight: 500; }
+.c.lab { background: transparent; border: 1px dashed var(--faint); color: var(--muted); font-weight: 500; }
+.split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 800px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.split .card p { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+.tune { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 800px) { .tune { grid-template-columns: minmax(0, 1fr); } }
+.tune table { min-width: 0; }
+.chosen td { background: var(--accent-soft); }
+footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 6px; }
+.loading { padding: 40px 0; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Will this company stop filing?</h1>
+    <p class="lede">A model trained on 8.1 million Romanian balance sheets (Ministry of Finance, 2016–2025) estimates
+      whether a company that is active this year will file <b>no balance sheet for the next two years</b>: it closes,
+      is struck off or goes dormant. Both models run here in your browser, from the files the training produced.</p>
+    <div class="check" id="check" aria-live="polite">
+      <span class="item"><span class="dot run"></span>Loading the model and 10,000 test companies…</span>
+    </div>
+  </header>
+
+  <div id="app" hidden>
+  <section id="try">
+    <div class="sec-head">
+      <h2>Try a company</h2>
+      <p>Load a real company from the 2023 test year (the model never saw it in training), then change any line and
+        watch the score move. Amounts in lei, as filed.</p>
+    </div>
+    <div class="tool">
+      <form class="panel" id="form" autocomplete="off">
+        <div class="pickers">
+          <button type="button" class="primary" id="pick-any">Random test company</button>
+          <button type="button" id="pick-stopped">One that stopped</button>
+          <button type="button" id="pick-kept">One still filing</button>
+          <button type="button" id="pick-top" disabled>The riskiest</button>
+        </div>
+        <p class="source" id="source"></p>
+
+        <fieldset>
+          <legend><h3>Company</h3></legend>
+          <div class="grid">
+            <div class="field" style="grid-column: 1 / -1">
+              <label for="caen2">Industry <span class="code">CAEN division</span></label>
+              <select id="caen2"></select>
+            </div>
+            <div class="field">
+              <label for="form-type">Balance sheet form</label>
+              <select id="form-type">
+                <option value="bl">Full or short (BL)</option>
+                <option value="uu">Abridged, micro (UU)</option>
+              </select>
+            </div>
+            <div class="field" style="justify-content: flex-end">
+              <label class="toggle" for="filed_t2"><input type="checkbox" id="filed_t2"> Filed two years before</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><h3>This year’s balance sheet</h3></legend>
+          <div class="grid" id="lines-t"></div>
+        </fieldset>
+
+        <fieldset id="prev-set">
+          <legend><h3>Last year</h3>
+            <label class="toggle" for="has_prev"><input type="checkbox" id="has_prev"> Filed last year</label></legend>
+          <div class="grid" id="lines-prev"></div>
+        </fieldset>
+      </form>
+
+      <div class="panel result" id="result" aria-live="polite">
+        <h3>Chance it stops filing in the next two years</h3>
+        <div class="risk" style="margin-top: 8px">
+          <span class="big" id="p-lgbm">–</span>
+          <span class="what" id="p-what"></span>
+        </div>
+        <div class="meter"><div class="fill" id="meter-fill" style="width: 0"></div></div>
+        <div class="meter-scale" id="meter-scale"></div>
+        <div class="facts">
+          <div class="fact"><div class="k">Riskier than</div><div class="v" id="f-pct">–</div><div class="s">of 2023 test companies</div></div>
+          <div class="fact"><div class="k">Logistic regression</div><div class="v" id="f-lr">–</div><div class="s">the simpler model</div></div>
+          <div class="fact"><div class="k">Analyst’s rule</div><div class="v" id="f-rule">–</div><div class="s" id="f-rule-s">warning-sign points</div></div>
+        </div>
+        <div class="outcome none" id="outcome"></div>
+        <div class="why">
+          <h3>Why this score</h3>
+          <p class="note">TreeSHAP: starting from the average company, each line moves the LightGBM score up (red) or down
+            (green). The moves add up exactly to this company’s score.</p>
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="works">
+    <div class="sec-head">
+      <h2>Does it work?</h2>
+      <p>Scored just now, in this page, on 10,000 random companies of the 2023 test year. Their outcome (did they
+        file in 2024 or 2025?) was never used in training or tuning. The full test year’s numbers come from the
+        training run.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="table-wrap"><table id="metrics"></table></div>
+    <div class="charts">
+      <div class="chart">
+        <h3>Precision and recall</h3>
+        <p>Go down the list from the riskiest company: how many of those flagged really stopped (precision), and what share
+          of all that stopped you have found (recall). Higher is better; the flat line is guessing.</p>
+        <svg id="pr" viewBox="0 0 420 300" role="img" aria-label="Precision-recall curves"></svg>
+        <div class="legend" id="pr-legend"></div>
+      </div>
+      <div class="chart">
+        <h3>Do the percentages mean what they say?</h3>
+        <p>Companies grouped into tenths by LightGBM’s predicted chance, against the share that actually stopped. On the
+          diagonal, a 20% prediction comes true one time in five.</p>
+        <svg id="cal" viewBox="0 0 420 300" role="img" aria-label="Calibration chart"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="trained">
+    <div class="sec-head">
+      <h2>How it was trained</h2>
+      <p>Split by time, not at random: the model learns from the past and is tested on a later year, the way it would be used.</p>
+    </div>
+    <div class="timeline"><div class="years" id="years"></div></div>
+    <div class="split" id="split"></div>
+    <div class="tune">
+      <div class="table-wrap"><table id="tune-lgbm"></table></div>
+      <div class="table-wrap"><table id="tune-lr"></table></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Data: Ministerul Finanțelor, “Situații financiare” on data.gov.ro (open licence OGL-ROU 1.0). No company names or
+      CUIs are shown or shipped with this page.</p>
+    <p>Code: <a href="https://github.com/SergiuCiausu/agent-vali-public/tree/main/ml" target="_blank" rel="noopener">agent-vali-public/ml</a>.
+      The page’s files come from <span class="num">python -m risk.demo</span>; the browser engine is <span class="num">demo/engine.js</span>.</p>
+  </footer>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  const M = window.ClosureModel;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  // NACE Rev. 2 divisions (CAEN Rev. 2 uses the same codes).
+  const CAEN = {"00":"Not given","01":"Crop and animal production","02":"Forestry and logging","03":"Fishing and aquaculture","05":"Coal mining","06":"Oil and gas extraction","07":"Metal ore mining","08":"Other mining and quarrying","09":"Mining support services","10":"Food products","11":"Beverages","12":"Tobacco products","13":"Textiles","14":"Clothing","15":"Leather and footwear","16":"Wood products","17":"Paper products","18":"Printing","19":"Coke and refined petroleum","20":"Chemicals","21":"Pharmaceuticals","22":"Rubber and plastics","23":"Non-metallic mineral products","24":"Basic metals","25":"Fabricated metal products","26":"Computers and electronics","27":"Electrical equipment","28":"Machinery","29":"Motor vehicles","30":"Other transport equipment","31":"Furniture","32":"Other manufacturing","33":"Repair and installation of machinery","35":"Electricity and gas","36":"Water supply","37":"Sewerage","38":"Waste and recycling","39":"Remediation","41":"Construction of buildings","42":"Civil engineering","43":"Specialised construction","45":"Motor vehicle trade and repair","46":"Wholesale trade","47":"Retail trade","49":"Land transport","50":"Water transport","51":"Air transport","52":"Warehousing and transport support","53":"Postal and courier","55":"Accommodation","56":"Restaurants and bars","58":"Publishing","59":"Film, video and music","60":"Broadcasting","61":"Telecommunications","62":"Software and IT services","63":"Information services","64":"Financial services","65":"Insurance and pensions","66":"Auxiliary financial services","68":"Real estate","69":"Legal and accounting","70":"Head offices and management consultancy","71":"Architecture and engineering","72":"Scientific research","73":"Advertising and market research","74":"Other professional activities","75":"Veterinary","77":"Rental and leasing","78":"Employment agencies","79":"Travel agencies","80":"Security","81":"Building services and landscaping","82":"Office support","84":"Public administration","85":"Education","86":"Health","87":"Residential care","88":"Social work","90":"Arts and entertainment","91":"Libraries and museums","92":"Gambling","93":"Sports and recreation","94":"Membership organisations","95":"Repair of computers and household goods","96":"Other personal services","97":"Households as employers","98":"Households' own production","99":"Extraterritorial organisations"};
+
+  // The year-t lines, with the MFP indicator they come from.
+  const LINES_T = [
+    ["turnover", "Turnover", "I13"], ["total_revenue", "Total revenue", "I14"], ["total_expenses", "Total expenses", "I15"],
+    ["net", "Net result (loss: minus)", "I18−I19"], ["fixed_assets", "Fixed assets", "I1"], ["current_assets", "Current assets", "I2"],
+    ["inventories", "Inventories", "I3"], ["receivables", "Receivables", "I4"], ["cash", "Cash", "I5"], ["debts", "Debts", "I7"],
+    ["equity", "Equity", "I10"], ["paid_capital", "Paid-up capital", "I11"], ["employees", "Staff (average)", "I20"],
+  ];
+  const LINES_PREV = [["turnover", "Turnover", "I13"], ["net", "Net result", "I18−I19"], ["equity", "Equity", "I10"], ["employees", "Staff", "I20"]];
+
+  const NAMES = {
+    slog_turnover: "Turnover", slog_assets: "Total assets", log_employees: "Staff", slog_equity: "Equity", slog_debts: "Debts",
+    slog_cash: "Cash", equity_negative: "Negative equity", loss: "Made a loss", margin: "Net margin", debt_ratio: "Debts / assets",
+    cash_to_debts: "Cash / debts", receivable_days: "Days to collect receivables", inventory_days: "Days of inventory",
+    fixed_share: "Fixed assets share of assets", expense_ratio: "Expenses / revenue", paid_capital_min: "Share capital at the 200 lei minimum",
+    no_employees: "No staff", had_prev: "Filed last year", filed_t2: "Filed two years before", turnover_change: "Turnover vs last year",
+    employees_change: "Staff vs last year", equity_change: "Equity vs last year", loss_two_years: "Loss two years running",
+    turnover_halved: "Turnover halved", full_form: "Full balance sheet", caen2: "Industry",
+  };
+
+  let model, sample, rows, pctSorted, current = null, sourceRow = null, edited = false;
+
+  const lei = (v) => {
+    const a = Math.abs(v), s = v < 0 ? "−" : "";
+    if (a >= 1e9) return s + (a / 1e9).toFixed(1) + "bn lei";
+    if (a >= 1e6) return s + (a / 1e6).toFixed(1) + "M lei";
+    if (a >= 1e4) return s + Math.round(a / 1e3) + "k lei";
+    return s + Math.round(a).toLocaleString("en-US") + " lei";
+  };
+  const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+  const parse = (s) => { const v = parseFloat(String(s).replace(/[\s,]/g, "").replace("−", "-")); return Number.isFinite(v) ? v : 0; };
+  const fmtInput = (v) => (v === 0 ? "0" : Math.round(v).toLocaleString("en-US"));
+  const yes = (b) => (b ? "yes" : "no");
+
+  // ---------------------------------------------------------------- form
+  function buildForm() {
+    const sel = $("caen2");
+    const codes = model.lightgbm.caen2.slice().sort();
+    sel.innerHTML = codes.map((c) => `<option value="${c}">${c} · ${esc(CAEN[c] || "Division " + c)}</option>`).join("");
+    $("lines-t").innerHTML = LINES_T.map(([k, lab, code]) =>
+      `<div class="field"><label for="t-${k}">${lab} <span class="code">${code}</span></label><input type="text" inputmode="decimal" id="t-${k}"></div>`).join("");
+    $("lines-prev").innerHTML = LINES_PREV.map(([k, lab, code]) =>
+      `<div class="field"><label for="p-${k}">${lab} <span class="code">${code}</span></label><input type="text" inputmode="decimal" id="p-${k}"></div>`).join("");
+    let timer;
+    $("form").addEventListener("input", () => { edited = true; clearTimeout(timer); timer = setTimeout(update, 120); });
+    $("form").addEventListener("submit", (e) => e.preventDefault());
+    $("has_prev").addEventListener("change", syncPrev);
+    $("pick-any").onclick = () => pick(() => true);
+    $("pick-stopped").onclick = () => pick((r) => r.y === 1);
+    $("pick-kept").onclick = () => pick((r) => r.y === 0);
+    $("pick-top").onclick = () => load(topIndex[Math.floor(Math.random() * 25)]);
+  }
+  function syncPrev() {
+    const on = $("has_prev").checked;
+    $("lines-prev").classList.toggle("dim", !on);
+    LINES_PREV.forEach(([k]) => { $("p-" + k).disabled = !on; });
+  }
+  function readCompany() {
+    const t = {}; LINES_T.forEach(([k]) => { t[k] = parse($("t-" + k).value); });
+    let prev = null;
+    if ($("has_prev").checked) { prev = {}; LINES_PREV.forEach(([k]) => { prev[k] = parse($("p-" + k).value); }); }
+    return { t, prev, filed_t2: $("filed_t2").checked, form: $("form-type").value, caen2: $("caen2").value };
+  }
+  function writeCompany(c) {
+    LINES_T.forEach(([k]) => { $("t-" + k).value = fmtInput(c.t[k] || 0); });
+    $("has_prev").checked = !!c.prev;
+    LINES_PREV.forEach(([k]) => { $("p-" + k).value = c.prev ? fmtInput(c.prev[k] || 0) : ""; });
+    $("filed_t2").checked = !!c.filed_t2;
+    $("form-type").value = c.form === "uu" ? "uu" : "bl";
+    const sel = $("caen2");
+    if (![...sel.options].some((o) => o.value === c.caen2)) sel.insertAdjacentHTML("beforeend", `<option value="${esc(c.caen2)}">${esc(c.caen2)} · not seen in training</option>`);
+    sel.value = c.caen2;
+    syncPrev();
+  }
+  let topIndex = [];
+  function pick(filter) {
+    const pool = []; rows.forEach((r, i) => { if (filter(r)) pool.push(i); });
+    load(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  function load(i) {
+    sourceRow = i; edited = false;
+    writeCompany(rows[i].company);
+    update();
+  }
+
+  // ---------------------------------------------------------------- result
+  function update() {
+    const c = readCompany();
+    const p = M.predict(model, c);
+    const s = M.shap(model, p.x);
+    const rate = model.metrics.test.lightgbm.rate;
+    $("p-lgbm").textContent = pct(p.lightgbm);
+    const times = p.lightgbm / rate;
+    $("p-what").innerHTML = times >= 1
+      ? `<b>${times.toFixed(1)}×</b> the average company (${pct(rate)})`
+      : `<b>${(1 / times).toFixed(1)}×</b> lower than the average company (${pct(rate)})`;
+    // Meter on a square-root scale, so small chances stay visible.
+    const sc = (v) => Math.sqrt(Math.min(1, Math.max(0, v)));
+    $("meter-fill").style.width = (sc(p.lightgbm) * 100).toFixed(2) + "%";
+    $("meter-fill").style.background = p.lightgbm >= rate ? "var(--up)" : "var(--down)";
+    $("meter-scale").innerHTML = [0.01, 0.1, 0.25, 0.5, 1].map((v) => `<span style="left:${(sc(v) * 100).toFixed(1)}%">${v * 100}%</span>`).join("") + `<span class="base" style="left:${(sc(rate) * 100).toFixed(1)}%; top: 12px">avg</span>`;
+    // Percentile among the sample.
+    let lo = 0, hi = pctSorted.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (pctSorted[m] < p.lightgbm) lo = m + 1; else hi = m; }
+    const share = lo / pctSorted.length;
+    $("f-pct").textContent = share > 0.99 ? ">99%" : share < 0.01 ? "<1%" : pct(share, 0);
+    $("f-lr").textContent = pct(p.logistic);
+    $("f-rule").textContent = Math.round(p.rule);
+    $("f-rule-s").textContent = "of 9 warning-sign points";
+
+    const r = sourceRow !== null ? rows[sourceRow] : null;
+    const o = $("outcome");
+    if (r && !edited) {
+      $("source").innerHTML = `Test company <b class="num">#${sourceRow + 1}</b> of 10,000 · balance sheet for ${sample.test_year} · ${esc(CAEN[r.company.caen2] || "division " + r.company.caen2)}`;
+      o.className = "outcome " + (r.y ? "stopped" : "kept");
+      o.innerHTML = r.y
+        ? `<b>What happened:</b> it stopped. No balance sheet for ${sample.test_year + 1} or ${sample.test_year + 2}.`
+        : `<b>What happened:</b> it kept filing in ${sample.test_year + 1} or ${sample.test_year + 2}.`;
+      o.innerHTML += `<span class="py">Python’s prediction for it: ${pct(r.py.lightgbm, 2)} · this page: ${pct(p.lightgbm, 2)}</span>`;
+    } else {
+      $("source").innerHTML = r ? `Edited from test company <b class="num">#${sourceRow + 1}</b>.` : "";
+      o.className = "outcome none";
+      o.textContent = "Edited, so the real outcome no longer applies.";
+    }
+    drawBars(c, p, s);
+  }
+
+  function featureValue(k, f, c) {
+    const t = c.t, pv = c.prev;
+    switch (k) {
+      case "slog_turnover": return lei(t.turnover);
+      case "slog_assets": return lei(t.fixed_assets + t.current_assets);
+      case "log_employees": return String(Math.round(t.employees));
+      case "slog_equity": return lei(t.equity);
+      case "slog_debts": return lei(t.debts);
+      case "slog_cash": return lei(t.cash);
+      case "margin": case "fixed_share": return Number.isNaN(f[k]) ? "n/a" : pct(f[k], 0);
+      case "debt_ratio": case "cash_to_debts": case "expense_ratio": return Number.isNaN(f[k]) ? "n/a" : f[k].toFixed(2);
+      case "receivable_days": case "inventory_days": return Number.isNaN(f[k]) ? "n/a" : Math.round(f[k]) + " days";
+      case "turnover_change": return pv ? `${lei(pv.turnover)} → ${lei(t.turnover)}` : "no filing last year";
+      case "employees_change": return pv ? `${Math.round(pv.employees)} → ${Math.round(t.employees)}` : "no filing last year";
+      case "equity_change": return pv ? `${lei(pv.equity)} → ${lei(t.equity)}` : "no filing last year";
+      case "caen2": return `${f.caen2} · ${CAEN[f.caen2] || "unknown"}`;
+      default: return yes(f[k] === 1);
+    }
+  }
+
+  function drawBars(c, p, s) {
+    const items = M.FEATURES.map((k, i) => ({ k, v: s.phi[i] })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+    const top = items.slice(0, 8), rest = items.slice(8).reduce((a, b) => a + b.v, 0);
+    const max = Math.max(0.5, ...top.map((x) => Math.abs(x.v)), Math.abs(rest));
+    const w = (v) => (Math.abs(v) / max * 50).toFixed(2) + "%";
+    const bar = (v) => `<div class="bar"><span class="axis"></span><span class="b ${v >= 0 ? "up" : "down"}" style="width:${w(v)}"></span></div>`;
+    const sign = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+    let h = `<div class="lab">Average company <span class="val">${pct(M.sigmoid(s.base))}</span></div><div class="lab num" style="text-align:right; color: var(--muted)">start</div>`;
+    for (const x of top) {
+      h += `<div class="lab" title="${sign(x.v)} log-odds">${NAMES[x.k]} <span class="val">${esc(featureValue(x.k, p.features, c))}</span></div>${bar(x.v)}`;
+    }
+    h += `<div class="lab" title="${sign(rest)} log-odds">${items.length - 8} other lines</div>${bar(rest)}`;
+    h += `<div class="lab tot">This company</div><div class="lab tot num" style="text-align:right">${pct(p.lightgbm)}</div>`;
+    $("bars").innerHTML = h;
+  }
+
+  // ---------------------------------------------------------------- evidence
+  const MODELS = [
+    { key: "lightgbm", name: "LightGBM", color: "var(--m-lgbm)" },
+    { key: "logistic", name: "Logistic regression", color: "var(--m-lr)" },
+    { key: "rule", name: "Analyst’s rule", color: "var(--m-rule)" },
+    { key: "random", name: "Random guess", color: "var(--m-rand)" },
+  ];
+
+  function evidence(scores, y) {
+    const T = model.metrics.test, P = y.reduce((a, b) => a + b, 0), n = y.length;
+    const res = {};
+    for (const m of MODELS) {
+      if (m.key === "random") {
+        res.random = { pr_auc: P / n, roc_auc: 0.5, recall_top10pct: 0.1, precision_top1pct: P / n };
+        continue;
+      }
+      const s = scores[m.key];
+      res[m.key] = { pr_auc: M.prAuc(y, s), roc_auc: M.rocAuc(y, s), recall_top10pct: M.topShare(y, s, 0.1).recall, precision_top1pct: M.topShare(y, s, 0.01).precision };
+    }
+    // Cards
+    const top100 = M.topShare(y, scores.lightgbm, 100 / n).precision * 100;
+    $("cards").innerHTML = `
+      <div class="card"><div class="v">${Math.round(top100)} of 100</div><div class="k">of LightGBM’s riskiest 100 here really stopped filing. Picking 100 at random finds about ${Math.round(P / n * 100)}.</div></div>
+      <div class="card"><div class="v">${pct(res.lightgbm.recall_top10pct, 0)}</div><div class="k">of all the companies that stopped are in its riskiest 10%. A random 10% holds 10%.</div></div>
+      <div class="card"><div class="v">${(res.lightgbm.pr_auc / (P / n)).toFixed(1)}×</div><div class="k">PR-AUC above the base rate (${pct(P / n)} stop filing). The rule an analyst would write: ${(res.rule.pr_auc / (P / n)).toFixed(1)}×.</div></div>`;
+    // Table
+    const cols = [["pr_auc", "PR-AUC", 3], ["roc_auc", "ROC-AUC", 3], ["recall_top10pct", "Recall, riskiest 10%", 1], ["precision_top1pct", "Precision, riskiest 1%", 1]];
+    const fmt = (v, d, k) => (k === "pr_auc" || k === "roc_auc" ? v.toFixed(d) : pct(v, d));
+    const bestOf = (src, k) => Math.max(...MODELS.map((m) => src[m.key][k]));
+    let h = `<thead><tr><th rowspan="2">Model</th><th class="grp" colspan="4">This page · ${n.toLocaleString("en-US")} test companies, scored in your browser</th><th class="grp" colspan="4">Training run · all ${T.lightgbm.companies.toLocaleString("en-US")} of ${model.metrics.years.test}</th></tr><tr>`;
+    h += cols.map(([, l], i) => `<th${i === 0 ? ' class="l"' : ""}>${l}</th>`).join("") + cols.map(([, l], i) => `<th${i === 0 ? ' class="l"' : ""}>${l}</th>`).join("") + "</tr></thead><tbody>";
+    for (const m of MODELS) {
+      h += `<tr><td><span class="swatch" style="background:${m.color}"></span>${m.name}</td>`;
+      cols.forEach(([k, , d], i) => { const v = res[m.key][k]; h += `<td class="num${i === 0 ? " l" : ""}${v === bestOf(res, k) ? " best" : ""}">${fmt(v, d, k)}</td>`; });
+      cols.forEach(([k, , d], i) => { const v = T[m.key][k]; h += `<td class="num${i === 0 ? " l" : ""}${v === bestOf(T, k) ? " best" : ""}">${fmt(v, d, k)}</td>`; });
+      h += "</tr>";
+    }
+    $("metrics").innerHTML = h + "</tbody>";
+    drawPR(scores, y, P / n);
+    drawCal(scores.lightgbm, y);
+  }
+
+  const W = 420, H = 300, PAD = { l: 40, r: 12, t: 10, b: 34 };
+  const sx = (v, max = 1) => PAD.l + v / max * (W - PAD.l - PAD.r);
+  const sy = (v, max = 1) => H - PAD.b - v / max * (H - PAD.t - PAD.b);
+  function axes(xmax, ymax, ticks, xl, yl, fmt) {
+    let g = "";
+    for (const t of ticks) {
+      g += `<line x1="${sx(0)}" x2="${sx(xmax, xmax)}" y1="${sy(t, ymax)}" y2="${sy(t, ymax)}" stroke="var(--line)"/>`;
+      g += `<text x="${PAD.l - 6}" y="${sy(t, ymax) + 3}" text-anchor="end">${fmt(t)}</text>`;
+    }
+    for (const t of ticks.filter((v) => v <= xmax)) g += `<text x="${sx(t, xmax)}" y="${H - PAD.b + 14}" text-anchor="middle">${fmt(t)}</text>`;
+    g += `<text x="${(sx(0) + sx(xmax, xmax)) / 2}" y="${H - 4}" text-anchor="middle">${xl}</text>`;
+    g += `<text transform="translate(11 ${(sy(0) + sy(ymax, ymax)) / 2}) rotate(-90)" text-anchor="middle">${yl}</text>`;
+    return g;
+  }
+  function drawPR(scores, y, base) {
+    const ymax = 0.6;
+    let g = axes(1, ymax, [0, 0.2, 0.4, 0.6], "recall", "precision", (v) => Math.round(v * 100) + "%");
+    g += `<line x1="${sx(0)}" x2="${sx(1)}" y1="${sy(base, ymax)}" y2="${sy(base, ymax)}" stroke="var(--m-rand)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    for (const m of MODELS.slice(0, 3).reverse()) {
+      const pts = M.prCurve(y, scores[m.key], 400).filter((p) => p[0] >= 0.01);
+      const d = pts.map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(Math.min(p[1], ymax), ymax).toFixed(1)}`).join("");
+      g += `<path d="${d}" fill="none" stroke="${m.color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    }
+    $("pr").innerHTML = g;
+    $("pr-legend").innerHTML = MODELS.map((m) => `<span><span class="swatch" style="background:${m.color}"></span>${m.name}</span>`).join("");
+  }
+  function drawCal(s, y) {
+    const idx = s.map((v, i) => i).sort((a, b) => s[a] - s[b]), n = idx.length, bins = [];
+    for (let b = 0; b < 10; b++) {
+      const part = idx.slice(Math.floor(b * n / 10), Math.floor((b + 1) * n / 10));
+      bins.push([part.reduce((a, i) => a + s[i], 0) / part.length, part.reduce((a, i) => a + y[i], 0) / part.length]);
+    }
+    const mx = Math.max(0.3, Math.ceil(Math.max(...bins.flat()) * 10) / 10);
+    const ticks = []; for (let t = 0; t <= mx + 1e-9; t += 0.1) ticks.push(+t.toFixed(1));
+    let g = axes(mx, mx, ticks, "predicted chance", "share that stopped", (v) => Math.round(v * 100) + "%");
+    g += `<line x1="${sx(0, mx)}" y1="${sy(0, mx)}" x2="${sx(mx, mx)}" y2="${sy(mx, mx)}" stroke="var(--m-rand)" stroke-dasharray="5 4"/>`;
+    g += `<path d="${bins.map((p, i) => `${i ? "L" : "M"}${sx(p[0], mx).toFixed(1)},${sy(p[1], mx).toFixed(1)}`).join("")}" fill="none" stroke="var(--m-lgbm)" stroke-width="2.2"/>`;
+    g += bins.map((p) => `<circle cx="${sx(p[0], mx).toFixed(1)}" cy="${sy(p[1], mx).toFixed(1)}" r="4" fill="var(--m-lgbm)" stroke="var(--surface)" stroke-width="1.5"/>`).join("");
+    $("cal").innerHTML = g;
+  }
+
+  // ---------------------------------------------------------------- training
+  function training() {
+    const Mx = model.metrics, Y = Mx.years, first = 2016, last = 2025, cols = [];
+    for (let y = first; y <= last; y++) cols.push(y);
+    let h = `<span></span>` + cols.map((y) => `<span class="h">${y}</span>`).join("");
+    const row = (label, f) => `<span class="rl">${label}</span>` + cols.map((y) => f(y)).join("");
+    h += row("Label year t", (y) => Y.train.includes(y) ? `<span class="c train">train</span>` : y === Y.validation ? `<span class="c val">tune</span>` : y === Y.test ? `<span class="c test">test</span>` : `<span></span>`);
+    // Features of year t read years t, t−1, t−2; its label reads t+1 and t+2.
+    h += row("Read as features", (y) => (y >= Y.train[0] - 2 && y <= Y.test) ? `<span class="c feat">features</span>` : `<span></span>`);
+    h += row("Read as outcome", (y) => (y >= Y.train[0] + 1 && y <= Y.test + 2) ? `<span class="c lab">outcome</span>` : `<span></span>`);
+    $("years").innerHTML = h;
+    const R = Mx.rows, BI = Mx.bootstrap_test;
+    $("split").innerHTML = `
+      <div class="card"><div class="k">Train · ${Y.train[0]}–${Y.train[Y.train.length - 1]}</div><div class="v">${(R.train / 1e6).toFixed(2)}M</div>
+        <p>company-years. Label: active in year t (turnover or staff) and no balance sheet in t+1 <b>and</b> t+2. One missing year alone was noisy: 23–42% of those companies filed again later.</p></div>
+      <div class="card"><div class="k">Tune · ${Y.validation}</div><div class="v">${(R.validation / 1e3).toFixed(0)}k</div>
+        <p>picks the settings below, stops adding trees when the score stops improving (${Mx.params.lightgbm.trees} trees), and fixes the F1 threshold.</p></div>
+      <div class="card"><div class="k">Test · ${Y.test}, used once</div><div class="v">${(R.test / 1e3).toFixed(0)}k</div>
+        <p>LightGBM beats logistic regression by ${BI.lightgbm_minus_logistic_pr_auc_90ci[0].toFixed(3)}–${BI.lightgbm_minus_logistic_pr_auc_90ci[1].toFixed(3)} PR-AUC (90% bootstrap interval), and both beat the rule.</p></div>`;
+    const chosenL = Mx.params.lightgbm, chosenR = Mx.params.logistic;
+    let t = `<thead><tr><th>LightGBM · leaves</th><th>min. companies per leaf</th><th>trees</th><th>PR-AUC on ${Y.validation}</th></tr></thead><tbody>`;
+    for (const r of Mx.tuning.lightgbm) {
+      const ch = r.num_leaves === chosenL.num_leaves && r.min_child_samples === chosenL.min_child_samples;
+      t += `<tr${ch ? ' class="chosen"' : ""}><td class="num">${r.num_leaves}${ch ? " ✓" : ""}</td><td class="num">${r.min_child_samples}</td><td class="num">${r.trees}</td><td class="num">${r.val_pr_auc.toFixed(4)}</td></tr>`;
+    }
+    $("tune-lgbm").innerHTML = t + "</tbody>";
+    t = `<thead><tr><th>Logistic · penalty</th><th>class weights</th><th>PR-AUC on ${Y.validation}</th></tr></thead><tbody>`;
+    for (const r of Mx.tuning.logistic) {
+      const ch = r.strength === chosenR.strength && r.class_weight === chosenR.class_weight;
+      t += `<tr${ch ? ' class="chosen"' : ""}><td class="num">${r.strength}${ch ? " ✓" : ""}</td><td>${r.class_weight || "equal"}</td><td class="num">${r.val_pr_auc.toFixed(4)}</td></tr>`;
+    }
+    $("tune-lr").innerHTML = t + "</tbody>";
+  }
+
+  // ---------------------------------------------------------------- self-check
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  function setCheck(items) {
+    $("check").innerHTML = items.map(([state, text]) => `<span class="item"><span class="dot ${state}"></span><span>${text}</span></span>`).join("");
+  }
+  async function selfCheck() {
+    const n = rows.length, y = [], L = [], R = [], U = [];
+    let dExact = 0, dRaw = 0, dLR = 0;
+    const trees = model.lightgbm.trees.length;
+    for (let i = 0; i < n; i++) {
+      const r = rows[i];
+      const a = M.predictFeatures(model, r.py.features), b = M.predict(model, r.company);
+      dExact = Math.max(dExact, Math.abs(a.lightgbm - r.py.lightgbm));
+      dRaw = Math.max(dRaw, Math.abs(b.lightgbm - r.py.lightgbm));
+      dLR = Math.max(dLR, Math.abs(b.logistic - r.py.logistic));
+      y.push(r.y); L.push(b.lightgbm); R.push(b.logistic); U.push(b.rule);
+      if (i % 500 === 499) {
+        setCheck([["run", `Scoring the test companies in your browser: <b class="num">${(i + 1).toLocaleString("en-US")}</b> of ${n.toLocaleString("en-US")}…`]]);
+        await tick();
+      }
+    }
+    pctSorted = L.slice().sort((a, b) => a - b);
+    topIndex = L.map((v, i) => i).sort((a, b) => L[b] - L[a]).slice(0, 25);
+    $("pick-top").disabled = false;
+    evidence({ lightgbm: L, logistic: R, rule: U }, y);
+    let dShap = 0, add = 0;
+    const k = Math.min(60, sample.py_contrib.length);
+    for (let i = 0; i < k; i++) {
+      const pc = sample.py_contrib[i], p = M.predictFeatures(model, rows[i].py.features), s = M.shap(model, p.x);
+      s.phi.forEach((v, j) => { dShap = Math.max(dShap, Math.abs(v - pc[j])); });
+      dShap = Math.max(dShap, Math.abs(s.base - pc[pc.length - 1]));
+      add = Math.max(add, Math.abs(s.phi.reduce((a, b) => a + b, 0) + s.base - p.raw));
+      if (i % 10 === 9) await tick();
+    }
+    const ok = (d, tol) => (d <= tol ? "ok" : "bad"), e = (d) => d.toExponential(0).replace("e-", "e−");
+    setCheck([
+      [ok(Math.max(dRaw, dLR), 1e-9), `<b>Same predictions as Python</b> on all ${n.toLocaleString("en-US")} companies: ${trees} trees and the logistic regression, rebuilt from the raw balance sheets (largest gap ${e(Math.max(dRaw, dLR))})`],
+      [ok(dShap, 1e-6), `<b>Same explanations</b> as LightGBM’s own TreeSHAP (gap ${e(dShap)}; they sum to the score within ${e(add)})`],
+    ]);
+  }
+
+  // ---------------------------------------------------------------- start
+  async function start() {
+    try {
+      const [mr, sr] = await Promise.all([fetch("model.json"), fetch("sample.json")]);
+      if (!mr.ok || !sr.ok) throw new Error("the model files did not load (" + mr.status + ", " + sr.status + ")");
+      model = await mr.json(); sample = await sr.json();
+    } catch (err) {
+      setCheck([["bad", `Couldn’t load the model: ${esc(err.message)}. Open the page through a web server (python -m http.server), not as a file.`]]);
+      return;
+    }
+    rows = sample.rows.map((r) => M.fromRow(model, r));
+    $("app").hidden = false;
+    buildForm();
+    training();
+    // Start on an ordinary trading company that stopped, with a clear warning.
+    const t0 = rows.findIndex((r) => r.y === 1 && r.py.lightgbm > 0.15 && r.py.lightgbm < 0.5 && r.company.prev
+      && r.company.t.turnover > 200000 && r.company.t.employees >= 2 && r.company.prev.turnover > 0);
+    let first = t0;
+    pctSorted = rows.map((r) => r.py.lightgbm).sort((a, b) => a - b);
+    load(first < 0 ? 0 : first);
+    await tick();
+    await selfCheck();
+    update();
+  }
+  start();
+})();
+</script>

@@ -18,3 +18,8 @@ Thumbs.db
 .vercel/
 .idea/
 .vscode/
+.gstack/
+
+# Built by python -m risk.demo (8.6 MB)
+ml/demo/model.json
+ml/demo/sample.json

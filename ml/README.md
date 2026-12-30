@@ -39,6 +39,24 @@ Trained on 2018–2021 (2.32M rows), tuned on 2022, tested once on 2023.</sub>
 <img src="reports/calibration.png" width="40%" alt="Reliability chart: predicted vs observed closure rate by decile, both models near the diagonal">
 </p>
 
+## Live demo
+
+[`demo/`](demo) is a page that runs both models in the browser: load a 2023 test company (or type a
+balance sheet), see the predicted chance, the two models side by side and the TreeSHAP reasons. On
+load it scores 10,000 held-out test companies and checks itself against Python: the same
+predictions from the raw balance sheets (largest gap ~1e-12), the same SHAP values as LightGBM's
+own, and the test metrics recomputed live.
+
+```bash
+python -m risk.demo                      # writes demo/model.json and demo/sample.json (no CUIs, no names)
+python -m http.server -d demo 8000       # then http://localhost:8000
+```
+
+One detail it surfaced: numpy's `log1p` and the browser's `Math.log1p` can differ in the last bit,
+and LightGBM puts split thresholds exactly on training values, so that one bit sent some companies
+down the other branch. The page computes `log1p` correctly rounded (double-double), which
+agrees with numpy on this data.
+
 ## Things that turned out to matter
 
 **The first label was noisy.** "No filing next year" looked like the obvious target. Then
@@ -93,6 +111,7 @@ Airflow (airflow/dags/risk_pipeline.py) runs the whole chain monthly.
 | [`sagemaker`](sagemaker) | the training job's entry point and its requirements |
 | [`airflow`](airflow) | the DAG, its Docker image and compose file |
 | [`reports`](reports) | the metrics, the label report and the charts above |
+| [`demo`](demo) | the live demo page and its browser engine (`engine.js`) |
 | [`PLAN.md`](PLAN.md) | the plan, with what changed along the way |
 
 ## Running it
