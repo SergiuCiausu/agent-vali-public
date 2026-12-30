@@ -111,7 +111,7 @@ Airflow (airflow/dags/risk_pipeline.py) runs the whole chain monthly.
 | [`sagemaker`](sagemaker) | the training job's entry point and its requirements |
 | [`airflow`](airflow) | the DAG, its Docker image and compose file |
 | [`reports`](reports) | the metrics, the label report and the charts above |
-| [`demo`](demo) | the live demo page and its browser engine (`engine.js`) |
+| [`demo`](demo) | the live demo page, its browser engine (`engine.js`) and the hit/miss explanations (`verdict.js`) |
 | [`PLAN.md`](PLAN.md) | the plan, with what changed along the way |
 
 ## Running it
