@@ -1,7 +1,7 @@
 # Plan: which Romanian companies stop filing?
 
-The public ML project next to Agent Vali: only open data, no client data. Agent Vali's
-own lead-scoring model learns from a company's 66 clients, too few to compare models
+The public ML project next to Agent Vali: only open data, no client data. Agent Vali had a
+lead-scoring model trained on a company's 66 clients (removed 30 Dec 2026): too few to compare models
 properly and private anyway. This project asks a related question that public data can
 answer at scale, and that matters to any business selling to companies on credit (an
 energy supplier billing B2B customers, for one).
